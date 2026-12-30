@@ -1,23 +1,2 @@
-# Local credentials and machine-specific settings
-.env
-.env.*
-!.env.example
-.office_python.txt
-
-# Local runtime and generated state
-python/
-runtime/
-python-*-embed-amd64/
-data/
-*.db
-*.db-shm
-*.db-wal
-bot.log
-dashboard_url.txt
-
-# Python and editor artifacts
 __pycache__/
-*.py[cod]
-.pytest_cache/
-.vscode/
-.claude/
+*.tmp
