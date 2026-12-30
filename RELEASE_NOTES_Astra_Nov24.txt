@@ -1,0 +1,63 @@
+Astra_Nov24
+===========
+
+Change from Astra_Nov23 (code review fixes + $100 paper wallet):
+
+1) Profit lock now runs on LLM-planned trades (highest priority)
+   With LLM_MODE=decide + LLM_TRADE_PLAN=true, trades open in mode "llm", and
+   under the old default LLM_PLAN_PROTECTIONS=safety the profit lock never ran
+   on them. The Nov23 PROFIT_LOCK_* tightening therefore had no effect on most
+   trades (which is why only one trade ever closed as profit_lock_stop).
+   - New protection set "lock" = hard dollar stop + profit lock. New default.
+   - Loss cap and failed-entry cut stay off for LLM plans (they would close the
+     trade inside the model's own stop).
+   - The decide prompt now tells the model the lock exists.
+   - Note: PROFIT_FLOOR_* only applies when PROTECTION_DOLLAR_MODE=false.
+
+2) Paper wallet $1000 -> $100
+   PAPER_STARTING_CAPITAL=100. Every fixed-dollar protection divided by 10 so
+   each stays the same fraction of 1R (1% of wallet = $1):
+     STOP_LOSS_NET 3.0->0.30   PROFIT_LOCK_MIN 0.80->0.08
+     PROFIT_LOCK_TRAIL_GAP 0.40->0.04   PROFIT_LOCK_ARM_BUFFER 0.12->0.012
+     PROFIT_FLOOR_TRIGGER_NET 1.50->0.15   PROFIT_FLOOR_NET 0.50->0.05
+     EARLY_LOSS_CUT_NET 1.5->0.15   EARLY_PROOF_NET 0.50->0.05
+     LOSS_CAP_NET 5.0->0.50
+   tests/test_nov24.py proves both calibrations make identical exit decisions
+   at identical prices. Dashboard slider minimums/step lowered to fit.
+
+3) Profit-lock saves no longer throttled to a hard-coded $0.25
+   New LOCK_REPORT_STEP_NET (default 0.025). The first arming is always saved.
+   Without this, on $100 a locked stop was rarely written to disk and a restart
+   could lose it.
+
+4) Affordability filter for the auto pair scan
+   New AFFORDABILITY_FILTER_ENABLED (default true). Pairs whose exchange minimum
+   order is larger than the wallet can size at 1R (BTC on $100) are dropped and
+   the next most liquid pair takes the slot, so SCAN_TOP_N pairs are still
+   watched and no chat prompts are wasted on untradeable signals. Explicit
+   PAIRS lists are not filtered. Pair list unchanged otherwise (auto top 8).
+
+5) Account guard / dashboard fixes
+   - Dashboard status now honours "Reset cooldowns" (was still showing them).
+   - Pair-cooldown message shows the minutes actually applied (180 after 2 losses).
+   - New PAIR_2LOSS_WINDOW_HOURS (default 24): the extended cooldown only counts
+     two losses that closed within this window (0 = no limit).
+   - Reset cooldowns reports any streak pause / health pause / daily cap it did
+     NOT clear, instead of saying entries are allowed.
+   - Dashboard POSTs require an X-Astra-Dashboard header (blocks other websites
+     from pressing buttons). Not a login: LAN users with DASHBOARD_HOST=auto can
+     still use it.
+
+6) Cleanup
+   Unused variables in entry_quality.py, redundant import in engine.py,
+   reset_paper_account.bat message, README header, .env.example comments.
+
+Unchanged on purpose: LLM_MIN_CONFIDENCE_LONG (0.70) - revisit with more data.
+
+Upgrading: do NOT copy an old .env or data/ folder. The old .env carries the
+$1000 values; saved dashboard sliders in data/ override .env. Start fresh, or
+press "Reset to .env" on the dashboard.
+
+Tests: tests/conftest.py runs the existing suite at the $1000 calibration it was
+written for; tests marked real_defaults (and tests/test_nov24.py) check the
+shipped $100 defaults.

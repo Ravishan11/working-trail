@@ -1,0 +1,12 @@
+aiohttp>=3.9,<4
+python-socketio[asyncio_client]>=5.11,<6
+pandas>=2.0
+numpy>=1.24
+python-dotenv>=1.0
+fastapi>=0.110
+uvicorn>=0.29
+colorama>=0.4.6
+pytest>=8.0
+
+# LLM entry gate (browser provider)
+playwright>=1.40

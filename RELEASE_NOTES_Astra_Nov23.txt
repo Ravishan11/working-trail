@@ -1,0 +1,53 @@
+Astra_Nov23
+===========
+
+Change from Astra_Nov19 (driven by live paper-trade review of 18 closes):
+
+1) Profit give-back fix (highest priority)
+   Live SL trades gave back ~48 INR from peak (avg ~4.8 INR per loser) while
+   still closing as stop_loss_net. Only 1 trade ever exited via profit_lock_stop.
+
+   Defaults tightened (still overrideable in .env / dashboard):
+   - PROFIT_LOCK_MIN           1.00 → 0.80
+   - PROFIT_LOCK_TRAIL_GAP      0.50 → 0.40
+   - PROFIT_LOCK_ARM_BUFFER     0.25 → 0.12
+   - PROFIT_FLOOR_TRIGGER_NET   2.00 → 1.50
+
+   Lock now arms earlier and protects smaller open profits before the hard
+   -STOP_LOSS_NET can wipe them.
+
+2) Higher confidence floor for LONGs
+   Live winrate: LONG 28.6% / SHORT 54.5%. Net LONG −10.3 vs SHORT +17.3.
+
+   - New setting LLM_MIN_CONFIDENCE_LONG (default 0.70)
+   - Shorts still use LLM_MIN_CONFIDENCE (0.48)
+   - Applied in both decide-mode and agree-mode confidence gates in engine.py
+
+3) Stronger same-pair anti-chop
+   - PAIR_COOLDOWN_MIN 90 → 120 minutes after a loss on that pair (either side)
+   - New PAIR_COOLDOWN_AFTER_2LOSS_MIN (default 180): after two consecutive
+     losses on the same pair the cooldown is extended further
+   - Cooldown logic still exempts true strategy flips where configured
+
+4) Dashboard: Reset cooldowns button
+   For test runs you no longer need to wait out 20–180 minutes.
+   - New API  POST /api/cooldowns/reset
+   - Button "Reset cooldowns" next to Pause / Close all
+   - Writes cooldown_reset_at into kv; account_guard ignores losses closed at
+     or before that timestamp when computing global/pair spacing
+   - Trade history is NOT deleted
+
+5) Supporting
+   - Fees-aware lock path unchanged (still uses round-trip fee floor when not
+     in pure dollar mode)
+   - Version string → Astra_Nov23
+   - .env.example defaults aligned with the new numbers
+
+Not changed in this drop (can be layered later):
+   - Confidence-scaled leverage / risk tiers (discussed, not coded yet)
+   - XAU-specific size cut
+   - Changing STOP_LOSS_NET itself
+
+Goal: stop turning +1.5…+3.6 open profits into full −3 losses, raise the bar
+for weak LONGs, and reduce same-pair death-by-chop, while keeping test loops
+fast via the cooldown reset control.

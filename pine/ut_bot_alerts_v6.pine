@@ -1,0 +1,74 @@
+//@version=6
+// UT Bot Alerts - the exact rules the bot runs with SIGNAL_SOURCE=ut.
+// Ported from the original v4 script and kept in lockstep with ut_strategy.py.
+// Use on the Binance perpetual chart (e.g. BINANCE:BTCUSDT.P), 15 minute, since
+// CoinDCX's B- contracts mirror Binance.
+//
+// WHAT THE BOT ADDS ON TOP OF THIS SCRIPT
+//   - ATR stop and target from the pine_* risk settings (this script has neither)
+//   - loss cap, profit lock, breakeven step, early-entry guard
+//   - volume/depth confirmation, AMD structure, entry quality, re-entry and
+//     regime guards
+// So the arrows here are the signal, not the bot's fills. Expect them to differ;
+// the dashboard draws both on purpose.
+indicator("UT Bot Alerts (bot parity)", overlay=true, max_labels_count=500)
+
+// ---------- Inputs ----------
+keyValue  = input.float(1.0,  "Key Value (sensitivity)", group="UT Bot")
+atrPeriod = input.int(10,     "ATR Period",              group="UT Bot")
+useHA     = input.bool(false, "Signals from Heikin Ashi Candles", group="UT Bot")
+minGap    = input.float(0.0,  "Min flip clearance (x ATR band)", group="Filters",
+     tooltip="0 = pure chart behaviour. Above 0, a flip that closes right on top of the trailing line is skipped.")
+
+// ---------- Source ----------
+haTicker = ticker.heikinashi(syminfo.tickerid)
+haClose  = request.security(haTicker, timeframe.period, close,  lookahead=barmerge.lookahead_off)
+haHigh   = request.security(haTicker, timeframe.period, high,   lookahead=barmerge.lookahead_off)
+haLow    = request.security(haTicker, timeframe.period, low,    lookahead=barmerge.lookahead_off)
+
+src    = useHA ? haClose : close
+srcHi  = useHA ? haHigh  : high
+srcLo  = useHA ? haLow   : low
+
+// ATR on the same candles the source comes from, so the HA toggle is self-consistent.
+xATR  = ta.atr(atrPeriod)
+haTR  = math.max(srcHi - srcLo, math.max(math.abs(srcHi - src[1]), math.abs(srcLo - src[1])))
+haATR = ta.rma(haTR, atrPeriod)
+nLoss = keyValue * (useHA ? haATR : xATR)
+
+// ---------- ATR trailing stop ----------
+var float trail = na
+prev = nz(trail[1], 0.0)
+trail := src > prev and nz(src[1], src) > prev ? math.max(prev, src - nLoss) :
+         src < prev and nz(src[1], src) < prev ? math.min(prev, src + nLoss) :
+         src > prev ? src - nLoss : src + nLoss
+
+// ---------- Signals ----------
+// The original wrote `buy = src > trail and crossover(ema(src,1), trail)`.
+// ema(src,1) is src, and crossover already implies src > trail, so the first
+// half was redundant. Behaviour is unchanged.
+above = ta.crossover(src, trail)
+below = ta.crossunder(src, trail)
+
+band    = nLoss > 0 ? nLoss : 1.0
+gap     = math.abs(src - trail) / band
+clear   = gap >= minGap
+
+buy  = above and clear and barstate.isconfirmed
+sell = below and clear and barstate.isconfirmed
+
+barbuy  = src > trail
+barsell = src < trail
+
+// ---------- Visuals ----------
+plot(trail, "ATR trailing stop", color=barbuy ? color.new(color.green, 20) : color.new(color.red, 20), linewidth=2)
+
+plotshape(buy,  title="Buy",  text="Buy",  style=shape.labelup,   location=location.belowbar,
+     color=color.green, textcolor=color.white, size=size.tiny)
+plotshape(sell, title="Sell", text="Sell", style=shape.labeldown, location=location.abovebar,
+     color=color.red,   textcolor=color.white, size=size.tiny)
+
+barcolor(barbuy ? color.new(color.green, 70) : barsell ? color.new(color.red, 70) : na)
+
+alertcondition(buy,  "UT Long",  "UT LONG {{ticker}} at {{close}}")
+alertcondition(sell, "UT Short", "UT SHORT {{ticker}} at {{close}}")

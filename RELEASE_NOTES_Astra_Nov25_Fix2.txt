@@ -1,0 +1,36 @@
+Astra_Nov25_Fix2
+================
+
+Goal: stop fixed SL/TP from giving back winners, use order-book depth, and let
+ChatGPT monitor open trades so they can finish positive.
+
+1) LLM live position monitor (LLM_MONITOR_ENABLED=true)
+   On every closed bar (LLM_MONITOR_EVERY_BARS) and when adverse give-back from
+   the peak reaches LLM_MONITOR_ADVERSE_R of original risk, the bot builds a
+   position + market snapshot and asks ChatGPT:
+     HOLD | TIGHTEN_STOP | MOVE_TARGET | PARTIAL | EXIT
+   Hard guardrails (enforced in trade_manager, not trust-the-model):
+     - stops only tighten
+     - targets only move further in favour
+     - EXIT / PARTIAL are executed by the engine
+   Rate-limited by LLM_MONITOR_MIN_SEC (default 90s).
+
+2) Dynamic structure stop (DYNAMIC_STRUCTURE_STOP=true)
+   On bar close, once price has moved DYNAMIC_STRUCTURE_MIN_R in favour, the
+   resting stop is tightened behind the newest swing high/low (lookback
+   DYNAMIC_STRUCTURE_LOOKBACK). No LLM required. Combined with the plan ATR
+   trail and the profit lock / breakeven step from Fix1.
+
+3) Stronger order-book entry filters
+   ENTRY_MIN_DEPTH_IMBALANCE=0.15  - directional depth must support the side
+   ENTRY_MIN_BOOK_DEPTH_USDT=5000  - reject thin top-of-book
+   Applied inside market_confirmation.evaluate on top of existing CONFIRM_*.
+
+4) Still active from Fix1
+   BREAKEVEN_STEP_ENABLED=true, earlier profit-lock arm (~+$0.068).
+
+Upgrade
+-------
+Copy new keys from .env.example into .env (or Reset to .env on the dashboard).
+Open positions keep their current levels; only new bars run the monitor and
+structure ratchet.

@@ -1,0 +1,95 @@
+//@version=5
+// CoinDCX Intraday Signals v2 (long + short)
+// Exactly the rules the bot runs with SIGNAL_SOURCE=pine. Use it on the Binance
+// perpetual chart (e.g. BINANCE:BTCUSDT.P), 15 minute, to watch the same signals.
+indicator("CoinDCX Intraday Signals v2 (long + short)", overlay=true, max_labels_count=500)
+
+// ---------- Inputs ----------
+emaFastLen  = input.int(20, "Fast EMA", group="Trend")
+emaSlowLen  = input.int(50, "Slow EMA", group="Trend")
+rsiLen      = input.int(14, "RSI length", group="Momentum")
+rsiLongMin  = input.float(45, "Long RSI min", group="Momentum")
+rsiLongMax  = input.float(65, "Long RSI max", group="Momentum")
+rsiShortMin = input.float(35, "Short RSI min", group="Momentum")
+rsiShortMax = input.float(55, "Short RSI max", group="Momentum")
+atrLen      = input.int(14, "ATR length", group="Risk")
+slMult      = input.float(1.5, "Stop (x ATR)", group="Risk")
+tpMult      = input.float(3.0, "Target (x ATR)", group="Risk")
+beAtR       = input.float(1.0, "Move stop to breakeven at (R)", group="Risk")
+feeBuf      = input.float(0.2, "Breakeven fee buffer %", group="Risk")
+minStopPct  = input.float(0.4, "Min stop distance %", group="Guardrails")
+maxStopPct  = input.float(3.0, "Max stop distance %", group="Guardrails")
+feePct      = input.float(0.0885, "Taker fee incl. GST %", group="Guardrails")
+minRewardX  = input.float(4.0, "Target must be >= X round-trip fees", group="Guardrails")
+
+// ---------- Indicators (computed every bar) ----------
+fastEma = ta.ema(close, emaFastLen)
+slowEma = ta.ema(close, emaSlowLen)
+rsiVal  = ta.rsi(close, rsiLen)
+atrVal  = ta.atr(atrLen)
+
+crossUpSlow = ta.crossover(fastEma, slowEma)
+crossDnSlow = ta.crossunder(fastEma, slowEma)
+crossUpFast = ta.crossover(close, fastEma)
+crossDnFast = ta.crossunder(close, fastEma)
+confirmed   = barstate.isconfirmed
+
+longSig  = confirmed and (crossUpSlow or (fastEma > slowEma and crossUpFast)) and rsiVal >= rsiLongMin and rsiVal <= rsiLongMax
+shortSig = confirmed and (crossDnSlow or (fastEma < slowEma and crossDnFast)) and rsiVal >= rsiShortMin and rsiVal <= rsiShortMax
+
+// Stop distance clamped so it is never tiny (eaten by fees/noise) or huge
+stopDist  = math.min(math.max(atrVal * slMult, close * minStopPct / 100), close * maxStopPct / 100)
+rr        = tpMult / slMult
+rewardOk  = (stopDist * rr) / close * 100 >= minRewardX * 2 * feePct
+
+// ---------- Position state ----------
+var int   pos      = 0      // 1 long, -1 short, 0 flat
+var float entry    = na
+var float sl       = na
+var float tp       = na
+var float riskDist = na
+var bool  beDone   = false
+
+exitLong  = false
+exitShort = false
+
+if pos != 0 and confirmed
+    hitSL     = pos == 1 ? low <= sl : high >= sl
+    hitTP     = pos == 1 ? high >= tp : low <= tp
+    oppSig    = pos == 1 ? shortSig : longSig
+    trendFlip = pos == 1 ? crossDnSlow : crossUpSlow
+    lockExit  = beDone and (pos == 1 ? close < fastEma : close > fastEma)
+    if hitSL or hitTP or oppSig or trendFlip or lockExit
+        exitLong  := pos == 1
+        exitShort := pos == -1
+        pos := 0
+    else if not beDone
+        best = pos == 1 ? high - entry : entry - low
+        if best >= beAtR * riskDist
+            sl := entry * (1 + pos * feeBuf / 100)
+            beDone := true
+
+goLong  = pos == 0 and longSig and rewardOk
+goShort = pos == 0 and shortSig and rewardOk and not goLong
+
+if goLong or goShort
+    pos      := goLong ? 1 : -1
+    entry    := close
+    riskDist := stopDist
+    sl       := close - pos * riskDist
+    tp       := close + pos * riskDist * rr
+    beDone   := false
+
+// ---------- Visuals ----------
+plot(fastEma, "EMA 20", color.rgb(16, 185, 129), 2)
+plot(slowEma, "EMA 50", color.rgb(239, 68, 68), 2)
+plotshape(goLong,  "Buy",  shape.labelup,   location.belowbar, color.green, text="BUY",  textcolor=color.white)
+plotshape(goShort, "Sell", shape.labeldown, location.abovebar, color.red,   text="SELL", textcolor=color.white)
+plotshape(exitLong and not goShort, "Exit long",  shape.xcross, location.abovebar, color.orange, text="EXIT", textcolor=color.orange, size=size.tiny)
+plotshape(exitShort and not goLong, "Exit short", shape.xcross, location.belowbar, color.orange, text="EXIT", textcolor=color.orange, size=size.tiny)
+plot(pos != 0 ? sl : na, "Stop",   color.red,  2, plot.style_linebr)
+plot(pos != 0 ? tp : na, "Target", color.teal, 2, plot.style_linebr)
+barcolor(pos == 1 ? color.new(color.green, 80) : pos == -1 ? color.new(color.red, 80) : na)
+
+alertcondition(goLong,  "Buy",  "BUY {{ticker}} at {{close}}")
+alertcondition(goShort, "Sell", "SELL {{ticker}} at {{close}}")

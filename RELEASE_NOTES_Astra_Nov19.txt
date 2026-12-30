@@ -1,0 +1,28 @@
+Astra_Nov19
+===========
+
+Change from Astra_Nov17:
+
+- LLM_MIN_CONFIDENCE default lowered from 0.55 → 0.48
+  (also updated in .env.example). This lets more moderate-confidence
+  BUY/SELL replies through the gate.
+
+- LLM_DEFAULT_CONFIDENCE lowered from 0.50 → 0.40 so it stays strictly
+  below the new min (required by the internal consistency test).
+
+- Mild prompt softening in llm_gate.py (both decide and reviewer modes):
+  * Removed the extreme “answer HOLD at the first step that fails” language.
+  * Mixed evidence can now produce a lower-confidence BUY/SELL instead of
+    being forced to HOLD.
+  * Confidence guidance updated: 0.70+ for strong agreement, 0.50–0.65 for
+    mixed-but-tradable setups. Weak BUY/SELL is explicitly allowed.
+  * “Skipping a mediocre setup costs nothing” language relaxed so the model
+    is less terrified of taking slightly imperfect entries.
+
+- Tests updated to match the new confidence anchors and softened wording.
+
+Goal: increase trade frequency while keeping the model’s risk awareness
+intact. Local vetoes, risk manager, account guard and all other protections
+remain unchanged.
+
+Version string updated to Astra_Nov19.

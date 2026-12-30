@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper desk · CoinDCX futures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+:root{
+  --bg:#0F1C24; --panel:#152631; --raise:#1B3140; --line:#24394A;
+  --text:#E9E4D8; --muted:#8C9DA8; --up:#3FB68B; --down:#E5646E; --warn:#E9B44C;
+  --num:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --ui:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#EEF1EF; --panel:#FFFFFF; --raise:#F4F6F5; --line:#D5DDDA;
+    --text:#14232C; --muted:#5D6E78; --up:#16865E; --down:#C23B47; --warn:#A86A00; color-scheme:light;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.45 var(--ui);font-variant-numeric:tabular-nums}
+button{font:600 13px var(--ui);color:var(--text);background:var(--raise);border:1px solid var(--line);
+  border-radius:6px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+button.danger{color:var(--down)}
+.num{font-family:var(--num);font-weight:600}
+.up{color:var(--up)} .down{color:var(--down)} .muted{color:var(--muted)}
+
+/* top bar */
+.bar{display:flex;align-items:center;gap:28px;padding:12px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font:700 17px var(--num);letter-spacing:.2px;margin-right:auto}
+.brand small{font:500 13px var(--ui);color:var(--muted);margin-left:8px}
+.metric{display:flex;flex-direction:column;min-width:92px}
+.metric span:first-child{font-size:12px;color:var(--muted)}
+.metric span:last-child{font:600 18px var(--num)}
+.meter{width:170px}
+.meter .track{height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden;position:relative}
+.meter .fill{position:absolute;right:0;top:0;bottom:0;background:var(--down);width:0;transition:width .3s}
+.meter .gain{position:absolute;left:0;top:0;bottom:0;background:var(--up);width:0;transition:width .3s}
+.feed{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--down)}
+.dot.live{background:var(--up)}
+.actions{display:flex;gap:8px}
+.banner{display:none;padding:10px 20px;background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn);
+  border-bottom:1px solid var(--line);font-weight:600}
+.banner.show{display:block}
+
+/* grid */
+/* Four rows now, not two: top row, gate row, open positions, bottom. Listing a
+   fixed row count here while the DOM carries more is how a row ends up sized by
+   a rule written for a different one - implicit rows are auto, which is what
+   every one of these wants. */
+main{display:grid;grid-template-columns:270px minmax(0,1fr) 380px;
+  align-items:stretch;gap:1px;background:var(--line)}
+section{background:var(--bg);min-width:0;display:flex;flex-direction:column}
+h2{font:600 14px var(--ui);margin:0;padding:12px 16px 8px;color:var(--muted)}
+
+/* watchlist */
+.watch{overflow:auto}
+.watch h2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.watch-all{font:inherit;font-size:12px;text-transform:none;letter-spacing:0;padding:3px 8px;cursor:pointer}
+.watch-empty{padding:4px 16px 12px;margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 16px;border-left:3px solid transparent;cursor:pointer}
+.row:hover{background:var(--panel)}
+.row.sel{background:var(--panel);border-left-color:var(--text)}
+.row .sym{font:600 15px var(--num)}
+.row .px{font:600 15px var(--num);text-align:right;transition:color .5s}
+.row .sub{font-size:12px;color:var(--muted)} .row .sub.r{text-align:right}
+.flash-up{color:var(--up)!important;transition:none!important}
+.flash-down{color:var(--down)!important;transition:none!important}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:0 6px;border-radius:9px;margin-left:6px;vertical-align:1px}
+.pill.long{background:color-mix(in srgb,var(--up) 22%,transparent);color:var(--up)}
+.pill.short{background:color-mix(in srgb,var(--down) 22%,transparent);color:var(--down)}
+
+/* chart */
+.head{display:flex;align-items:baseline;gap:18px;padding:12px 18px 4px;flex-wrap:wrap}
+.head .pair{font:600 15px var(--num);color:var(--muted)}
+.big{font:700 44px/1 var(--num);letter-spacing:-.5px;transition:color .6s}
+.head .inr{font:500 16px var(--num);color:var(--muted)}
+.head .kv{font-size:13px;color:var(--muted)} .head .kv b{font:600 14px var(--num);color:var(--text)}
+#chart{height:clamp(330px,46vh,560px);min-height:330px;flex:0 0 auto}
+.chartsec{min-height:0;overflow:visible}
+.legend{font-size:12px;color:var(--muted);padding:8px 18px 0;line-height:1.5}
+.checks{display:flex;gap:6px;flex-wrap:wrap;padding:8px 18px 12px;font-size:12px}
+/* Oct_26V1. min-width:0 is what actually stops these overlapping. A grid or flex
+   item defaults to min-width:auto, meaning "never shrink below my content" - so a
+   long unbroken reason string or a model reply with no spaces pushed the panel
+   wider than its column and over whatever sat beside it. overflow-wrap:anywhere
+   breaks that string instead. */
+.utbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+  margin-bottom:12px;min-width:0;overflow-wrap:anywhere}
+.llm-state{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.llm-state.on{color:var(--up)} .llm-state.off{color:var(--muted)} .llm-state.err{color:var(--down)}
+.llm-state.busy{color:#E0A23C}
+.llm-state.busy::before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;
+  border-radius:50%;background:currentColor;animation:llmpulse 1s ease-in-out infinite;vertical-align:middle}
+@keyframes llmpulse{0%,100%{opacity:1}50%{opacity:.25}}
+.llm-now{margin:6px 0 0;font-size:12px;color:var(--text)}
+.llm-last{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.llm-tag{font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.llm-tag.buy{color:var(--up);border-color:var(--up)}
+.llm-tag.sell{color:var(--down);border-color:var(--down)}
+.llm-io{margin-top:8px;font-size:11px;color:var(--muted)}
+.llm-io summary{cursor:pointer}
+.llm-io pre{white-space:pre-wrap;word-break:break-word;max-height:110px;overflow:auto;
+  background:var(--raise);border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin:6px 0 0}
+.utbox.on{border-color:var(--up)}
+.ut-sum{margin:6px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
+.ut-sum b{color:var(--fg)}
+.lp-sub{margin:2px 0 10px}
+.warnrate{color:var(--warn)}
+.hint{font-size:9px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);opacity:.7}
+.hist-tools{float:right;display:flex;gap:6px}
+.minibtn{font:inherit;font-size:11px;padding:3px 10px;border-radius:7px;cursor:pointer;
+  background:var(--panel2,transparent);color:var(--muted);border:1px solid var(--line)}
+.minibtn:hover{color:var(--fg);border-color:var(--muted)}
+.check{padding:3px 9px;border-radius:12px;border:1px solid var(--line);color:var(--muted)}
+.check.ok{border-color:color-mix(in srgb,var(--up) 60%,transparent);color:var(--up)}
+.checks .lbl{color:var(--muted);padding:3px 4px 3px 0}
+
+/* version badge */
+.ver{font:600 12px var(--num);color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:1px 7px;
+  vertical-align:2px;margin-left:4px;letter-spacing:.3px}
+
+/* Oct_26V1 layout. The right column now holds ONE thing: trade protection, at the
+   top, where the controls that can change an open trade are the first thing on the
+   page rather than three scrolls down past the gate panels.
+   The LLM gate, held signals and signal mode moved OUT of that 380px column into
+   their own full-width row directly under the chart. Those three panels carry the
+   longest text on the page - a model reason, a prompt and a reply - and a 380px
+   column was never going to hold them without something spilling over its
+   neighbour. Across the full width they get 3 columns of ~430px and wrap to 2, then
+   1, on their own. */
+.rightcol{min-height:0;min-width:0;overflow:auto}
+.gaterow{grid-column:1/-1;min-width:0}
+.gategrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));
+  gap:12px;padding:12px 16px 4px;align-items:start}
+.gategrid .utbox{margin:0}
+.openwide{grid-column:1/-1;min-width:0}
+.openwide .positions{overflow:visible;display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:0}
+
+/* trade protection panel */
+.lockpanel{margin:12px 12px 4px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+/* flex-wrap + min-width:0 on the title: in a narrow panel "Trade protection"
+   and its "Profit lock" switch used to sit on one unbreakable line and the
+   switch ran off the right edge of the card. Now the switch drops below. */
+.lp-head{display:flex;justify-content:space-between;align-items:center;
+  gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.lp-head h3{margin:0;font:600 14px var(--ui);min-width:0}
+.switch{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer}
+.switch input{width:16px;height:16px;accent-color:var(--up);cursor:pointer;flex:0 0 auto}
+.lp-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  font-size:12px;color:var(--muted);margin-top:8px}
+.lp-row span{min-width:0}
+.lp-row b{font:600 14px var(--num);color:var(--text);white-space:nowrap;flex:0 0 auto}
+.lockpanel input[type=range]{width:100%;accent-color:var(--up);margin:4px 0 0;cursor:pointer}
+.lockpanel.off input[type=range]{accent-color:var(--muted);opacity:.55}
+.lp-sum{font-size:12px;color:var(--muted);margin:10px 0 8px;line-height:1.5}
+.lp-sum b{color:var(--text);font-family:var(--num)}
+.lp-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lp-actions button{padding:5px 11px;font-size:12px}
+.lp-actions button:disabled{opacity:.45;cursor:default}
+#lpApply:not(:disabled){border-color:var(--up);color:var(--up)}
+.lp-status{font-size:12px;color:var(--muted)}
+.lp-status.err{color:var(--down)}
+.protect-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:8px}
+.guardbox{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+.mini-title{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.protbar{height:7px;border-radius:5px;background:var(--line);overflow:hidden;margin:5px 0 10px;position:relative}
+.protbar span{display:block;height:100%;width:0;transition:width .25s}
+.protbar.profit span{background:var(--up)}
+.protbar.loss span{background:var(--down)}
+.protbar.stop span{background:var(--warn)}
+.statebadge{font:600 11px var(--num);padding:2px 7px;border:1px solid var(--line);border-radius:10px;color:var(--muted)}
+.statebadge.LOCKED{color:var(--up);border-color:color-mix(in srgb,var(--up) 55%,var(--line))}
+.statebadge.PROVED{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 55%,var(--line))}
+
+/* positions */
+.positions{overflow:auto;padding:0 0 8px}
+.pos{margin:0 12px 10px;padding:12px 14px;background:var(--panel);border-radius:8px;border:1px solid var(--line)}
+.pos .top{display:flex;justify-content:space-between;align-items:baseline}
+.pos .pnl{font:700 22px var(--num)}
+.pos dl{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:3px 10px;margin:10px 0;font-size:12px}
+.pos dt{color:var(--muted)} .pos dd{margin:0;font:600 13px var(--num)}
+.ladder{position:relative;height:6px;border-radius:3px;background:var(--line);margin:8px 0 10px}
+.ladder i{position:absolute;top:-4px;width:2px;height:14px;border-radius:1px}
+.empty{padding:16px;color:var(--muted);font-size:13px}
+
+/* bottom */
+.bottom{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:1px;background:var(--line)}
+.bottom section{max-height:360px}
+.stats{display:flex;gap:26px;padding:4px 16px 10px;flex-wrap:wrap}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-weight:500;color:var(--muted);text-align:right;padding:6px 12px;position:sticky;top:0;background:var(--bg)}
+td{padding:6px 12px;text-align:right;border-top:1px solid var(--line);font-family:var(--num);font-weight:500}
+th:first-child,td:first-child{text-align:left}
+.log{overflow:auto;padding:0 16px 12px;font-size:13px}
+.log p{margin:0;padding:4px 0;border-top:1px solid var(--line)}
+.log time{color:var(--muted);margin-right:8px;font-family:var(--num)}
+.log .trade{color:var(--text)} .log .warn{color:var(--warn)} .log .halt{color:var(--down);font-weight:600}
+.log .info{color:var(--muted)}
+
+@media (max-width:1100px){
+  main{grid-template-columns:1fr;grid-template-rows:auto}
+  .watch{max-height:260px}
+  #chart{height:380px;min-height:320px}
+  .rightcol{overflow:visible}
+  .gategrid{grid-template-columns:1fr;padding:12px}
+  .bottom{grid-template-columns:1fr}
+}
+@media (max-width:650px){
+  .bar{gap:12px;padding:10px 12px}
+  .brand small{display:block;margin:3px 0 0}
+  #chart{height:340px}
+  .protect-grid{grid-template-columns:1fr}
+  .pos dl{grid-template-columns:auto 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">Paper desk <span class="ver" id="ver" title="Bot version">…</span><small id="brandsub">CoinDCX futures · simulated orders, live market</small></div>
+  <div class="metric"><span>Equity</span><span id="equity" class="num">–</span></div>
+  <div class="metric"><span>Open P&amp;L <small class="hint">net</small></span><span id="unreal" class="num">–</span></div>
+  <div class="metric meter" title="Rolling 24h P&L against the daily drawdown limit">
+    <span>24h P&amp;L <b id="ddtxt" class="num"></b></span>
+    <div class="track"><div class="gain" id="gainbar"></div><div class="fill" id="ddbar"></div></div>
+  </div>
+  <div class="feed"><span class="dot" id="dot"></span><span id="feedtxt">Connecting…</span></div>
+  <div class="actions">
+    <button id="pauseBtn" type="button">Pause entries</button>
+    <button id="flatBtn" type="button" class="danger">Close all</button>
+    <button id="cdResetBtn" type="button" title="Clear global + pair cooldowns for testing (keeps trade history). Does not clear the loss-streak pause, the entry-quality (health) pause or the daily trade cap.">Reset cooldowns</button>
+    <button id="cdResetAllBtn" type="button" title="Same as Reset cooldowns, and also restarts today's trade count from now, so the daily trade cap stops blocking. Trade history is kept. Does not clear the loss-streak or health pauses.">Reset cooldowns + today's count</button>
+  </div>
+</header>
+<div class="banner" id="banner"></div>
+
+<main>
+  <section class="watch" aria-label="Watchlist"><h2><span id="watchTitle">Picked &amp; open trades</span> <button type="button" id="watchAll" class="watch-all" aria-pressed="false">Show all</button></h2><p class="watch-empty" id="watchEmpty" style="display:none"></p><div id="watch"></div></section>
+
+  <section aria-label="Chart" class="chartsec">
+    <div class="head">
+      <span class="pair" id="selPair">–</span>
+      <span class="big" id="bigPx">–</span>
+      <span class="inr" id="inrPx"></span>
+      <span class="kv">Bid <b id="bid">–</b></span>
+      <span class="kv">Ask <b id="ask">–</b></span>
+      <span class="kv">Mark <b id="mark">–</b></span>
+      <span class="kv">Funding <b id="fund">–</b></span>
+      <span class="kv">Feed lag <b id="lag">–</b></span>
+      <span class="kv" id="quietWrap" style="display:none">Last trade <b id="quiet">–</b></span>
+    </div>
+    <div id="chart"></div>
+    <div class="legend" id="legend">Green and red arrows: chart-script BUY and SELL. Amber dots: chart-script exits. Small light dots: the bot's actual paper fills.</div>
+    <div class="checks" id="checks"></div>
+  </section>
+
+  <section aria-label="Trade protection" class="rightcol">
+    <div class="lockpanel" id="lockpanel">
+      <div class="lp-head">
+        <h3>Trade protection</h3>
+        <label class="switch"><input type="checkbox" id="lpOn"><span>Profit lock</span></label>
+      </div>
+      <label class="switch lp-sub"><input type="checkbox" id="slOn"><span>Hard stop loss</span></label>
+      <label class="lp-row" for="slNet"><span>Close trade at NET</span><b id="slNetV">–</b></label>
+      <input type="range" id="slNet" aria-describedby="lpSummary">
+      <label class="lp-row" for="lpMin"><span>Initial protected NET</span><b id="lpMinV">–</b></label>
+      <input type="range" id="lpMin" aria-describedby="lpSummary">
+      <label class="lp-row" for="lpGap"><span>Trail gap behind best profit</span><b id="lpGapV">–</b></label>
+      <input type="range" id="lpGap" aria-describedby="lpSummary">
+      <div class="guardbox">
+        <div class="lp-head"><h3>Early loss guard</h3><label class="switch"><input type="checkbox" id="egOn"><span>On</span></label></div>
+        <label class="lp-row" for="egCut"><span>Cut unproven trade near</span><b id="egCutV">–</b></label>
+        <input type="range" id="egCut">
+        <label class="lp-row" for="egProof"><span>Trade proved after NET</span><b id="egProofV">–</b></label>
+        <input type="range" id="egProof">
+      </div>
+      <p class="lp-sum" id="lpSummary"></p>
+      <div class="lp-actions">
+        <button type="button" id="lpApply" disabled>Apply protection</button>
+        <button type="button" id="lpReset">Reset to .env</button>
+        <span class="lp-status" id="lpStatus" role="status"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="gaterow" aria-label="Signal gate">
+    <div class="gategrid">
+      <div class="utbox llmbox" id="llmbox">
+        <div class="lp-head">
+          <h3 id="llmTitle">LLM entry gate</h3>
+          <label class="switch" title="Run the 5 numeric veto checks locally before spending a prompt (OFF by default in decide mode)"><input type="checkbox" id="pvOn"><span>Pre-veto</span></label>
+          <span class="llm-state" id="llmState">–</span>
+        </div>
+        <p class="llm-now" id="llmNow" style="display:none"></p>
+        <p class="ut-sum" id="llmSummary">Waiting for the first signal…</p>
+        <div class="llm-last" id="llmLast"></div>
+        <details class="llm-io" id="llmIo">
+          <summary>Last prompt &amp; reply</summary>
+          <pre id="llmPrompt"></pre>
+          <pre id="llmReply"></pre>
+        </details>
+      </div>
+      <div class="utbox" id="scanbox" style="display:none">
+        <div class="lp-head">
+          <h3>Scan bots</h3>
+          <span class="llm-state" id="scanState">–</span>
+        </div>
+        <p class="ut-sum" id="scanSummary"></p>
+        <div class="llm-last" id="scanList"></div>
+      </div>
+      <div class="utbox" id="pendbox" style="display:none">
+        <div class="lp-head">
+          <h3>Held signals</h3>
+          <span class="llm-state" id="pendState">–</span>
+        </div>
+        <p class="ut-sum" id="pendSummary"></p>
+        <div class="llm-last" id="pendList"></div>
+      </div>
+      <div class="utbox" id="utbox">
+        <div class="lp-head">
+          <h3>Signal mode</h3>
+          <label class="switch"><input type="checkbox" id="utOn"><span>UT Bot</span></label>
+        </div>
+        <p class="ut-sum" id="utSummary"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="openwide" aria-label="Open positions">
+    <h2>Open positions <span style="font-weight:400">(P&amp;L net of fees)</span></h2>
+    <div class="positions" id="positions"></div>
+  </section>
+
+  <div class="bottom">
+    <section>
+      <h2>Closed trades <span class="hist-tools"><button id="btnCsv" class="minibtn" type="button">Export CSV</button><button id="btnCopy" class="minibtn" type="button">Copy</button></span></h2>
+      <div class="stats" id="stats"></div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Pair</th><th>Side</th><th>Entry</th><th>Exit</th><th>Qty</th><th>P&amp;L</th><th title="Best net P&amp;L the trade reached while open">Max P&amp;L</th><th>R</th><th>Fees</th><th>Exit reason</th><th>Closed</th></tr></thead>
+        <tbody id="trades"></tbody>
+      </table></div>
+    </section>
+    <section><h2>Activity</h2><div class="log" id="log"></div></section>
+  </div>
+</main>
+
+<script>
+/* Nov24: every POST carries this header. The server rejects POSTs without it,
+   so another website open in the same browser cannot press Close all / Reset
+   for you (a cross-site request cannot add a custom header without CORS). */
+const _fetch = window.fetch.bind(window);
+window.fetch = (url, opts={}) => {
+  if(String(opts.method||"GET").toUpperCase()==="POST"){
+    opts = Object.assign({}, opts, {headers: Object.assign({}, opts.headers||{}, {"X-Astra-Dashboard":"1"})});
+  }
+  return _fetch(url, opts);
+};
+const $ = id => document.getElementById(id);
+const S = { pairs:{}, positions:[], account:{}, sel:null, rate:0, candles:{}, signals:{} };
+S.sym = "$"; S.cur = "USDT"; S.src = "pine";
+const inr = v => v==null||isNaN(v) ? "–" : S.sym + Number(v).toLocaleString(S.cur==="INR"?"en-IN":"en-US",{maximumFractionDigits:2,minimumFractionDigits:2});
+const sInr = v => (v>=0?"+":"−") + inr(Math.abs(v));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function fmt(p){ if(p==null||!p) return "–"; const a=Math.abs(p);
+  const d = a>=1000?2:a>=100?3:a>=1?4:a>=0.01?5:7; return Number(p).toFixed(d); }
+const short = p => p.replace(/^B-/,"").replace("_USDT","");
+const cls = v => v>0?"up":v<0?"down":"";
+
+/* ---------- chart ---------- */
+const css = getComputedStyle(document.documentElement);
+const col = n => css.getPropertyValue(n).trim();
+const chart = LightweightCharts.createChart($("chart"), {
+  autoSize:true,
+  layout:{background:{color:"transparent"}, textColor:col("--muted"), fontFamily:col("--ui")},
+  grid:{vertLines:{color:col("--line")}, horzLines:{color:col("--line")}},
+  rightPriceScale:{borderColor:col("--line")},
+  timeScale:{borderColor:col("--line"), timeVisible:true, secondsVisible:false},
+  crosshair:{mode:0},
+  localization:{timeFormatter:t=>new Date(t*1000).toLocaleString("en-IN",{hour12:false,day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}
+});
+const cs = chart.addCandlestickSeries({upColor:col("--up"),downColor:col("--down"),borderVisible:false,
+  wickUpColor:col("--up"),wickDownColor:col("--down")});
+const e20 = chart.addLineSeries({color:col("--warn"),lineWidth:1,priceLineVisible:false,lastValueVisible:false});
+const e50 = chart.addLineSeries({color:col("--muted"),lineWidth:2,priceLineVisible:false,lastValueVisible:false});
+let priceLines = [];
+const toBar = b => ({time:Math.floor(b.time/1000), open:b.open, high:b.high, low:b.low, close:b.close});
+
+async function loadChart(pair){
+  const r = await fetch(`/api/candles/${encodeURIComponent(pair)}`); const d = await r.json();
+  if(pair!==S.sel) return;
+  const bars = d.bars.map(toBar);
+  if(d.current) bars.push(toBar(d.current));
+  cs.setData(bars);
+  const line = arr => d.bars.map((b,i)=>arr[i]==null?null:{time:Math.floor(b.time/1000), value:arr[i]}).filter(Boolean);
+  e20.setData(line(d.ema20)); e50.setData(line(d.ema50));
+  cs.setMarkers((d.markers||[]).map(m=>{
+    const time = Math.floor(m.time/1000);
+    if(m.kind==="BUY") return {time,position:"belowBar",color:col("--up"),shape:"arrowUp",text:"BUY"};
+    if(m.kind==="SELL") return {time,position:"aboveBar",color:col("--down"),shape:"arrowDown",text:"SELL"};
+    if(m.kind==="EXIT") return {time,position:m.side>0?"aboveBar":"belowBar",color:col("--warn"),shape:"circle",size:0.8};
+    return {time,position:"inBar",color:col("--text"),shape:"circle",size:0.6};
+  }));
+  chart.timeScale().scrollToRealTime();
+  drawPositionLines();
+}
+function drawPositionLines(){
+  priceLines.forEach(l=>cs.removePriceLine(l)); priceLines=[];
+  const p = S.positions.find(x=>x.pair===S.sel); if(!p) return;
+  const add=(price,color,title,style=2)=>priceLines.push(cs.createPriceLine({price,color,lineWidth:1,lineStyle:style,axisLabelVisible:true,title}));
+  add(p.entry,col("--text"),"Entry",0);
+  if(p.lock_active){
+    add(p.stop,col("--up"),`Profit lock ${sInr(p.locked_profit)}`);
+    add(p.tp1,col("--up"),p.mode==="pine"?"Target":"TP1");
+  } else if(p.mode==="llm"){
+    add(p.stop,col("--down"),p.trail_active?"LLM trail stop":p.be_done?"Breakeven stop":"LLM stop");
+    add(p.tp1,col("--up"),"LLM target");
+    if(!p.partial_done && p.partial_tp) add(p.partial_tp,col("--up"),`Partial ${Math.round((p.partial_frac||0)*100)}%`,3);
+    if(!p.be_done && p.be_trigger) add(p.be_trigger,col("--muted"),"Breakeven at",3);
+  } else if(p.mode==="pine"){
+    add(p.stop,col("--down"),p.be_done?"Breakeven stop":"Stop");
+    add(p.tp1,col("--up"),"Target");
+    if(!p.be_done && p.be_trigger) add(p.be_trigger,col("--muted"),"Breakeven at",3);
+  } else {
+    add(p.stop,col("--down"),p.tp1_done?"Trail stop":"Stop");
+    if(!p.tp1_done) add(p.tp1,col("--up"),"TP1");
+  }
+  add(p.liq_price,col("--warn"),"Liq",3);
+}
+
+/* ---------- watchlist ---------- */
+function renderLLM(l){
+  if(!l) return;
+  S.llm = l;
+  const st=$("llmState"), sum=$("llmSummary"), last=l.last||{};
+  if(!l.enabled){ st.textContent="off"; st.className="llm-state off";
+    sum.textContent="Trading on local signals alone (LLM_ENABLED=false)."; return; }
+  const decide = l.mode === "decide";
+  $("llmTitle").textContent = decide ? "LLM direction engine" : "LLM entry gate";
+  const stt = l.status || {}, phase = stt.phase || "idle";
+  const LABEL = {idle:"idle", queued:"queued", asking:"sending", opening:"opening browser",
+                 typing:"typing", sent:"sent — awaiting reply", waiting:"waiting for reply",
+                 received:"received", error:"error"};
+  const failing = phase === "error";
+  st.textContent = (LABEL[phase] || phase) + (l.waiting && stt.elapsed_s ? ` ${Math.round(stt.elapsed_s)}s` : "");
+  st.className = "llm-state " + (failing ? "err" : (l.waiting ? "busy" : "on"));
+  const who = stt.pair ? `${stt.pair} ${stt.signal || ""} · ` : "";
+  $("llmNow").textContent = l.waiting
+    ? `${who}${stt.detail || "working"}`
+    : (phase === "received" ? `${who}${stt.detail || ""}` : "");
+  $("llmNow").style.display = $("llmNow").textContent ? "" : "none";
+  // decide mode: the chat picks the side, so "confirmed" means "traded what the
+  // chat picked" and skipped counts HOLD replies, vetoes and failures alike.
+  const counters = decide
+    ? `asked ${l.asked} · traded ${l.agreed} · skipped ${l.vetoed}`
+    : `asked ${l.asked} · confirmed ${l.agreed} · skipped ${l.vetoed}`;
+  sum.textContent = `${l.url} · ${l.mode}${decide && l.levels_mode ? ` · levels ${l.levels_mode}` : ""} · ${counters}`
+    + (l.failed ? ` · failed ${l.failed}` : "")
+    + ` · session ${l.session_prompts}`;
+  if(last.action){
+    const cls = last.action==="BUY" ? "buy" : last.action==="SELL" ? "sell" : "";
+    $("llmLast").innerHTML =
+      `<span class="llm-tag">${last.pair||""} ${last.signal||""}</span>`
+      + `<span class="llm-tag ${cls}">${last.action} ${Number(last.confidence||0).toFixed(2)}</span>`
+      + (last.stop_loss ? `<span class="llm-tag sell">SL ${fmt(last.stop_loss)}</span>` : "")
+      + (last.target ? `<span class="llm-tag buy">TP ${fmt(last.target)}</span>` : "")
+      + `<span class="llm-tag">${Number(last.latency_s||0).toFixed(0)}s</span>`
+      + (last.error ? `<span class="llm-tag sell">${esc(last.error)}</span>` : "")
+      + (last.reason ? `<span class="llm-tag">${esc(last.reason)}</span>` : "");
+    $("llmPrompt").textContent = last.prompt || "";
+    $("llmReply").textContent  = last.reply  || last.error || "";
+  }
+}
+
+// With scan bots on, the list shows only what matters now: open trades, signals held for a
+// free slot, and coins the bots picked for the LLM in the last hour. "Show all" lists every coin.
+function watchTags(){
+  const tags = {}, hourAgo = Date.now()/1000 - 3600;
+  ((S.scan||{}).bots||[]).forEach(b=>{ if(b.last && b.last.at>hourAgo)
+    tags[b.last.pair] = "Picked " + new Date(b.last.at*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); });
+  (S.held||[]).forEach(q=>{ tags[q.pair] = "Held"; });
+  S.positions.forEach(p=>{ tags[p.pair] = ""; });        // has its own Long/Short label
+  return tags;
+}
+function renderWatch(){
+  const box = $("watch"); box.innerHTML = "";
+  const scanning = ((S.scan||{}).bots||[]).length>0, all = !scanning || S.showAll, tags = scanning ? watchTags() : {};
+  const total = Object.keys(S.pairs).length;
+  const rows = Object.values(S.pairs).filter(p=>all || p.pair in tags)
+    .sort((a,b)=>(b.pair in tags)-(a.pair in tags));      // stable: picked first, then by volume
+  $("watchTitle").textContent = !scanning ? "Watchlist" : all ? `All ${total} coins` : "Picked & open trades";
+  $("watchAll").style.display = scanning ? "" : "none";
+  $("watchAll").textContent = all ? "Show picked" : `Show all ${total}`;
+  $("watchAll").setAttribute("aria-pressed", String(!!S.showAll));
+  $("watchEmpty").style.display = rows.length ? "none" : "";
+  $("watchEmpty").textContent = `Nothing picked in the last hour. ${S.scan ? S.scan.bots.length : 0} bots are scanning ${total} coins; a coin appears here when a bot picks it for the LLM or a trade opens.`;
+  rows.forEach(p=>{
+    const pos = S.positions.find(x=>x.pair===p.pair);
+    const el = document.createElement("div");
+    el.className = "row" + (p.pair===S.sel?" sel":""); el.tabIndex=0; el.id = "w-"+p.pair;
+    el.innerHTML = `<span class="sym">${esc(short(p.pair))}${pos?`<span class="pill ${pos.side>0?"long":"short"}">${pos.side>0?"Long":"Short"}</span>`:tags[p.pair]?`<span class="pill">${esc(tags[p.pair])}</span>`:""}</span>
+      <span class="px" id="px-${p.pair}">${fmt(p.ltp)}</span>
+      <span class="sub" id="sg-${p.pair}">${signalText(p.pair)}</span>
+      <span class="sub r ${cls(p.pc)}" id="pc-${p.pair}">${p.pc!=null?(p.pc>0?"+":"")+Number(p.pc).toFixed(2)+"%":""}</span>`;
+    el.onclick = ()=>select(p.pair);
+    el.onkeydown = e=>{ if(e.key==="Enter") select(p.pair); };
+    box.appendChild(el);
+  });
+}
+function signalText(pair){
+  const s = S.signals[pair] || (S.pairs[pair]||{}).signal; if(!s||!s.checks) return "Waiting for bar close";
+  const c = Object.entries(s.checks).filter(([k])=>!k.startsWith("_")); if(!c.length) return "Warming up";
+  const ok = c.filter(([,v])=>v).length;
+  if(s.side==="BUY") return `Buy signal${s.confirmation?` · Confirm ${s.confirmation.score}/${s.confirmation.max_score}`:""}`;
+  if(s.side==="SELL") return `Sell signal${s.confirmation?` · Confirm ${s.confirmation.score}/${s.confirmation.max_score}`:""}`;
+  return `${ok}/${c.length} ${s.checks._dir==="short"?"short":"long"} conditions`;
+}
+function select(pair){
+  S.sel = pair; $("selPair").textContent = short(pair)+" perpetual";
+  document.querySelectorAll(".row").forEach(r=>r.classList.toggle("sel", r.id==="w-"+pair));
+  updateHead(); renderChecks(); loadChart(pair);
+}
+
+/* ---------- live ticks (coalesced to animation frames: never slower than the screen) ---------- */
+const pending = new Map(); let raf = 0;
+function onTick(t){
+  const p = S.pairs[t.pair]; if(!p) return;
+  const dir = t.p > (p.ltp||t.p) ? 1 : t.p < p.ltp ? -1 : 0;
+  p.ltp = t.p; p.lat = t.lat; p._dir = dir || p._dir;
+  if(t.pair===S.sel && t.bar) cs.update(toBar(t.bar));
+  pending.set(t.pair, true);
+  if(!raf) raf = requestAnimationFrame(flush);
+}
+function flash(el, dir){ if(!el||!dir) return; el.classList.remove("flash-up","flash-down"); void el.offsetWidth;
+  el.classList.add(dir>0?"flash-up":"flash-down"); setTimeout(()=>el.classList.remove("flash-up","flash-down"),350); }
+function flush(){
+  raf = 0;
+  for(const pair of pending.keys()){
+    const p = S.pairs[pair]; const el = $("px-"+pair);
+    if(el){ el.textContent = fmt(p.ltp); flash(el, p._dir); }
+    if(pair===S.sel){ updateHead(); flash($("bigPx"), p._dir); }
+  }
+  pending.clear();
+  renderPositionsLive();
+}
+function updateHead(){
+  const p = S.pairs[S.sel]; if(!p) return;
+  $("bigPx").textContent = fmt(p.ltp);
+  $("inrPx").textContent = S.cur==="INR" && S.rate ? "≈ "+inr(p.ltp*S.rate) : "";
+  $("bid").textContent = fmt(p.bid); $("ask").textContent = fmt(p.ask);
+  $("mark").textContent = fmt(p.mark);
+  $("fund").textContent = p.fr!=null ? (p.fr*100).toFixed(4)+"%" : "–";
+  $("lag").textContent = p.lat!=null ? p.lat+" ms" : "–";
+  // A thin pair can go minutes between trades. Show it rather than let a still
+  // number look like a frozen feed - protection is running off the ticker price.
+  const q = p.quiet;
+  if(q==null || q < 10){ $("quietWrap").style.display = "none"; }
+  else {
+    $("quietWrap").style.display = "";
+    $("quiet").textContent = q < 90 ? Math.round(q)+"s ago" : Math.round(q/60)+"m ago";
+    $("quiet").style.color = q > 120 ? "var(--warn)" : "";
+  }
+}
+function renderChecks(){
+  const s = S.signals[S.sel] || (S.pairs[S.sel]||{}).signal; const box = $("checks");
+  if(!s||!s.checks||!Object.keys(s.checks).length){ box.innerHTML = `<span class="lbl">Entry conditions appear after the next ${window.TF||15}m bar closes.</span>`; return; }
+  const names = S.src==="ut" ? {trend:"Price vs ATR trail",cross:"Trail flip this bar",distance:"Clear of the trail"} :
+    S.src==="pine" ? {trend:"EMA20 vs EMA50",cross:"Cross (EMA or close through EMA20)",rsi:"RSI range"} :
+    {trend:"EMA trend",htf:"1h trend",pullback:"Pullback to EMA20",trigger:"Trigger candle",rsi:"RSI range",volume:"Volume surge",volatility:"ATR range"};
+  const dir = s.side==="BUY"?"Long":s.side==="SELL"?"Short":(s.checks._dir==="short"?"Short":"Long");
+  const conf = s.confirmation;
+  const confHtml = conf ? `<span class="check ${conf.allow?"ok":""}" title="${esc((conf.reasons||[]).join("; "))}">${conf.allow?"✓":"·"} Vol/Depth ${conf.score}/${conf.max_score}</span>` +
+    (conf.values&&conf.values.relative_volume!=null ? `<span class="lbl">RVOL ${conf.values.relative_volume.toFixed(2)}x · Pressure ${(conf.values.directional_pressure||0).toFixed(2)} · Depth ${conf.values.depth_fresh&&conf.values.directional_depth!=null?conf.values.directional_depth.toFixed(2):"n/a"}</span>` : "") : "";
+  box.innerHTML = `<span class="lbl">${dir} setup, last closed bar:</span>` +
+    Object.entries(s.checks).filter(([k])=>!k.startsWith("_")).map(([k,v])=>`<span class="check ${v?"ok":""}">${v?"✓":"·"} ${names[k]||k}</span>`).join("") + confHtml +
+    (s.values&&s.values.rsi!=null ? `<span class="lbl" style="margin-left:auto">RSI ${s.values.rsi.toFixed(1)} · ATR ${s.values.atr_pct.toFixed(2)}%</span>`:"");
+}
+
+/* ---------- positions ---------- */
+function renderPositions(){
+  const box = $("positions");
+  if(!S.positions.length){ box.innerHTML = `<div class="empty">No open positions. The bot enters only when every condition on the chart panel lines up at a bar close.</div>`; return; }
+  box.innerHTML = S.positions.map(p=>`
+    <div class="pos" id="pos-${p.pair}">
+      <div class="top"><span class="num" style="font-size:16px">${esc(short(p.pair))} <span class="pill ${p.side>0?"long":"short"}">${p.side>0?"Long":"Short"} ${p.leverage}x</span></span>
+      <span class="pnl" id="pp-${p.pair}">–</span></div>
+      <div class="ladder" id="lad-${p.pair}"></div>
+      <div class="mini-title"><span>NET progress</span><span class="statebadge ${p.protection_state||"PROVING"}">${p.protection_state||"PROVING"}</span></div>
+      <div class="protbar profit"><span id="profitbar-${p.pair}"></span></div>
+      <div class="mini-title"><span>Stop distance</span><span id="stoptext-${p.pair}">${(p.current_stop_pct||0).toFixed(2)}%</span></div>
+      <div class="protbar stop"><span id="stopbar-${p.pair}"></span></div>
+      <dl>
+        <dt>Entry</dt><dd>${fmt(p.entry)}</dd><dt>Last</dt><dd id="pl-${p.pair}">–</dd>
+        <dt>${p.lock_active?"Lock stop":p.mode==="llm"?(p.trail_active?"Trail stop":p.be_done?"BE stop":"Stop"):p.mode==="pine"?(p.be_done?"BE stop":"Stop"):(p.tp1_done?"Trail stop":"Stop")}</dt><dd class="${p.lock_active?"up":"down"}">${fmt(p.stop)}</dd>
+        <dt>${p.mode==="pine"||p.mode==="llm"?"Target":"TP1"}</dt><dd class="up">${p.mode!=="pine"&&p.mode!=="llm"&&p.tp1_done?"Filled":fmt(p.tp1)}</dd>${p.mode==="llm"?`
+        <dt>LLM plan</dt><dd>${p.partial_tp?`partial ${Math.round((p.partial_frac||0)*100)}% @ ${p.partial_done?"filled":fmt(p.partial_tp)}`:"no partial"}${p.be_trigger?` · BE ${p.be_done?"done":"@ "+fmt(p.be_trigger)}`:""}${p.trail_atr_mult?` · trail ${p.trail_atr_mult}×ATR${p.trail_active?" on":""}`:""}${p.max_hold_bars?` · ${p.max_hold_bars} bars max`:""}</dd>`:""}
+        <dt>Qty</dt><dd>${Number(p.qty).toPrecision(6)*1}</dd><dt>R now</dt><dd id="pr-${p.pair}">–</dd>
+        <dt>Margin</dt><dd>${inr(p.margin_inr)}</dd><dt>Fees+fund.</dt><dd>${inr(p.fees_inr - p.funding_inr)}</dd>
+        <dt title="Margin x leverage = position, as on CoinDCX">Position</dt><dd>${inr(p.margin_inr)} × ${p.leverage}x = ${inr(p.notional||0)}</dd>
+        <dt title="Whole-trade net P&amp;L if the current stop fills">At stop</dt><dd class="${cls(p.net_at_stop)}">${(p.net_at_stop||0)<0?"loses "+inr(-p.net_at_stop):"keeps "+inr(p.net_at_stop||0)}</dd>
+        <dt title="Size vs a normal trade, and how the $ protections were scaled for the wallet at entry">Sizing</dt><dd>×${Number(p.size_mult||1).toFixed(2)} size${p.wallet_scale&&Math.abs(p.wallet_scale-1)>=0.01?` · protections ×${Number(p.wallet_scale).toFixed(2)} for wallet`:""}${p.llm_size&&p.llm_size.asked_margin?` · ChatGPT asked ${inr(p.llm_size.asked_margin)} × ${p.llm_size.asked_lev||"-"}x`:""}</dd>
+        <dt>Protected NET</dt><dd class="${p.lock_active?"up":""}">${p.lock_active?sInr(p.locked_profit):"not armed"}</dd>
+        <dt>Peak NET</dt><dd class="${cls(p.max_pnl)}">${sInr(p.max_pnl||0)}</dd>
+        <dt>Initial SL dist.</dt><dd>${(p.initial_stop_pct||0).toFixed(2)}%</dd><dt>State</dt><dd>${p.protection_state||"PROVING"}</dd>
+      </dl>
+      <button type="button" onclick="post('/api/close/${p.pair}')">Close at market</button>
+    </div>`).join("");
+  renderPositionsLive(); drawPositionLines();
+}
+function renderPositionsLive(){
+  S.positions.forEach(p=>{
+    const px = (S.pairs[p.pair]||{}).ltp || p.price;
+    const u = p.side*(px-p.entry)*p.qty*S.rate;
+    // NET, matching trade_manager.net_profit_at(): gross, less the entry fee already
+    // paid (carried in realized_inr) and the exit fee still to come. Every protection
+    // setting is measured this way, so every P&L on screen is too.
+    const exitFee = (p.fee_rate!=null) ? px*p.qty*p.fee_rate*S.rate : 0;
+    const total = p.realized_inr + u - exitFee;
+    const el = $("pp-"+p.pair); if(!el) return;
+    el.textContent = sInr(total); el.className = "pnl "+cls(total);
+    $("pl-"+p.pair).textContent = fmt(px);
+    $("pr-"+p.pair).textContent = p.risk_inr ? (total/p.risk_inr).toFixed(2)+"R" : "–";
+    const proof = Math.abs((LP.saved&&LP.saved.early_proof_net)||0.5);
+    const trailArm = (LP.saved ? LP.saved.profit_lock_min+LP.saved.profit_lock_gap : 2.5);
+    const scale = Math.max(trailArm, proof, Math.abs((LP.saved&&LP.saved.early_loss_cut_net)||3), 1);
+    const nb = $("profitbar-"+p.pair); if(nb){ nb.style.width = Math.min(100,Math.max(0,(p.net_now||total))/scale*100)+"%"; }
+    const sb = $("stopbar-"+p.pair), st = $("stoptext-"+p.pair);
+    const sp = p.current_stop_pct==null ? Math.abs(px-p.stop)/px*100 : p.current_stop_pct;
+    if(sb) sb.style.width = Math.min(100,sp/Math.max(p.initial_stop_pct||sp||1,0.01)*100)+"%";
+    if(st) st.textContent = sp.toFixed(2)+"%";
+    const lo = Math.min(p.stop,p.tp1,px,p.entry), hi = Math.max(p.stop,p.tp1,px,p.entry), span = (hi-lo)||1;
+    const at = v => ((v-lo)/span*100).toFixed(1)+"%";
+    $("lad-"+p.pair).innerHTML = `<i style="left:${at(p.stop)};background:var(--down)"></i><i style="left:${at(p.entry)};background:var(--muted)"></i>`+
+      (p.tp1_done?"":`<i style="left:${at(p.tp1)};background:var(--up)"></i>`)+`<i style="left:${at(px)};background:var(--text);width:3px"></i>`;
+  });
+  const unreal = S.positions.reduce((a,p)=>a+p.side*(((S.pairs[p.pair]||{}).ltp||p.price)-p.entry)*p.qty*S.rate,0);
+  if(S.account.wallet!=null){ $("equity").textContent = inr(S.account.wallet+unreal);
+    $("unreal").textContent = S.positions.length? sInr(unreal) : inr(0); $("unreal").className="num "+cls(unreal); }
+}
+
+/* ---------- account / trades / log ---------- */
+function renderAccount(a){
+  S.account = a; S.rate = a.rate || S.rate;
+  const dd = a.dd_24h||0, lim = a.dd_limit||3;
+  $("ddtxt").textContent = (dd>=0?"+":"")+dd.toFixed(2)+"% of −"+lim+"%";
+  $("ddtxt").className = "num "+cls(dd);
+  $("ddbar").style.width = Math.min(100, Math.max(0,-dd)/lim*100)+"%";
+  // Header shows NET so it agrees with the position cards and with the protection
+  // settings. Gross (the exchange's own figure, used for equity and margin) is on
+  // the tooltip for when you need to reconcile with the exchange.
+  const net = (a.unrealized_net!=null) ? a.unrealized_net : a.unrealized;
+  const un = $("unreal");
+  if(un){
+    un.textContent = sInr(net); un.className = "num "+cls(net);
+    un.title = `Net of all fees. Gross (price move only): ${sInr(a.unrealized||0)}`;
+  }
+  $("gainbar").style.width = Math.min(100, Math.max(0,dd)/lim*100)+"%";
+  $("dot").classList.toggle("live", !!a.ws && (a.ws_age==null || a.ws_age<5));
+  $("feedtxt").textContent = a.ws ? (a.ws_age!=null && a.ws_age>5 ? `Stream quiet ${a.ws_age}s, using REST` : "Live stream") : "Stream down, using REST fallback";
+  $("pauseBtn").textContent = a.paused ? "Resume entries" : "Pause entries";
+  const b = $("banner");
+  if(a.halted_until){ b.textContent = `Trading halted until ${new Date(a.halted_until*1000).toLocaleString("en-IN")}: ${a.halt_reason||"daily drawdown limit reached"}.`; b.classList.add("show"); }
+  else if(a.paused){ b.textContent = "Entries paused. Open positions are still managed by their stops and targets."; b.classList.add("show"); }
+  else b.classList.remove("show");
+  renderPositionsLive();
+}
+function renderTrades(list){
+  $("trades").innerHTML = list.length ? list.map(t=>`<tr>
+    <td>${esc(short(t.pair))}</td><td>${t.side==="LONG"?"Long":"Short"}</td><td>${fmt(t.entry)}</td><td>${fmt(t.exit)}</td>
+    <td>${Number(t.qty).toPrecision(5)*1}</td><td class="${cls(t.pnl_inr)}">${sInr(t.pnl_inr)}</td>
+    <td class="${cls(t.max_pnl)}">${t.max_pnl==null?"–":sInr(t.max_pnl)}</td>
+    <td class="${cls(t.r_multiple)}">${(t.r_multiple||0).toFixed(2)}</td><td>${inr(t.fees_inr)}</td>
+    <td>${esc((t.reason||"").replace(/_/g," "))}</td><td>${new Date(t.closed_at*1000).toLocaleString("en-IN",{hour12:false,day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</td></tr>`).join("")
+    : `<tr><td colspan="11" class="muted" style="font-family:var(--ui);text-align:left">Closed trades will appear here.</td></tr>`;
+}
+function renderStats(s){
+  if(!s||!s.n){ $("stats").innerHTML = ""; return; }
+  const m=(l,v,c="")=>`<div class="metric"><span>${l}</span><span class="${c}">${v}</span></div>`;
+  $("stats").innerHTML = m("Trades",s.n)+m("Win rate",s.win_rate.toFixed(1)+"%")+m("Net",sInr(s.net),cls(s.net))+
+    m("Profit factor",s.profit_factor?s.profit_factor.toFixed(2):"–")+m("Avg R",s.avg_r.toFixed(2),cls(s.avg_r))+
+    m("Fees paid",inr(s.fees))+m("Max drawdown",s.max_dd.toFixed(2)+"%",s.max_dd<0?"down":"")+
+    m("Avg max P&L",s.avg_max_pnl!=null?sInr(s.avg_max_pnl):"–",cls(s.avg_max_pnl))+
+    m("Losers that were green",s.went_green!=null?s.went_green:"–") + confHtml(s.confidence);
+}
+/* Nov25: does higher ChatGPT confidence win more, and would its sizes have paid? */
+function confHtml(c){
+  if(!c || !c.n) return "";
+  const rows = c.rows.map(r => r.n ? `<tr><td>${r.bucket}</td><td>${r.n}</td><td>${r.win_rate.toFixed(0)}%</td>
+      <td class="${cls(r.normal)}">${sInr(r.normal)}</td><td class="${cls(r.llm)}">${sInr(r.llm)}</td></tr>`
+    : `<tr><td>${r.bucket}</td><td>0</td><td>–</td><td>–</td><td>–</td></tr>`).join("");
+  const mode = c.mode==="apply" ? "applied" : c.mode==="record" ? "recorded only, not traded" : "off";
+  return `<div class="conf" style="flex-basis:100%;margin-top:8px">
+    <div style="font-weight:600;margin-bottom:4px">ChatGPT confidence record <span style="font-weight:400;color:var(--muted)">(sizing: ${mode})</span></div>
+    <div class="tablewrap"><table><thead><tr><th>Confidence</th><th>Trades</th><th>Win rate</th>
+      <th title="What the trades made at normal size">Normal size</th>
+      <th title="What they would have made at ChatGPT's suggested size">ChatGPT size</th></tr></thead>
+    <tbody>${rows}<tr style="font-weight:600"><td>All</td><td>${c.n}</td><td></td>
+      <td class="${cls(c.normal)}">${sInr(c.normal)}</td><td class="${cls(c.llm)}">${sInr(c.llm)}</td></tr></tbody></table></div></div>`;
+}
+function addLog(e, top=true){
+  const p = document.createElement("p");
+  p.className = e.level;
+  p.innerHTML = `<time>${new Date(e.t).toLocaleTimeString("en-IN",{hour12:false})}</time>${esc(e.msg)}`;
+  const box = $("log"); top ? box.prepend(p) : box.append(p);
+  while(box.children.length>300) box.lastChild.remove();
+}
+async function post(url){ await fetch(url,{method:"POST"}); }
+
+/* ---------- trade protection controls ---------- */
+const LP = { saved:null };
+function lpValues(){ return {
+  stop_loss_net_enabled:$("slOn").checked, stop_loss_net:Math.abs(+$("slNet").value),
+  profit_lock_enabled:$("lpOn").checked, profit_lock_min:+$("lpMin").value, profit_lock_gap:+$("lpGap").value,
+  early_loss_guard_enabled:$("egOn").checked, early_loss_cut_net:+$("egCut").value, early_proof_net:Math.abs(+$("egProof").value)
+}; }
+function lpSummary(){
+  const v = lpValues();
+  $("lpMinV").textContent = inr(v.profit_lock_min); $("lpGapV").textContent = inr(v.profit_lock_gap);
+  $("slNetV").textContent = "\u2212"+inr(v.stop_loss_net);
+  $("egCutV").textContent = "−"+inr(v.early_loss_cut_net); $("egProofV").textContent = "+"+inr(v.early_proof_net);
+  $("lockpanel").classList.toggle("off", !v.profit_lock_enabled);
+  const lockText = v.profit_lock_enabled
+    ? `Every figure here is the exact dollar amount in force \u2014 nothing scales it. Protection arms once peak NET reaches <b>+${inr(v.profit_lock_min+v.profit_lock_gap)}</b>, protecting exactly <b>${inr(v.profit_lock_min)}</b>, and from there keeps the stop <b>${inr(v.profit_lock_gap)}</b> behind best NET, rising a dollar for every dollar of new peak.`
+    : "Profit lock off.";
+  const guardText = v.early_loss_guard_enabled
+    ? ` An entry that has never reached <b>+${inr(v.early_proof_net)}</b> peak NET is cut once it is down <b>−${inr(v.early_loss_cut_net)}</b> net; past that peak the guard stands down. Both are measured as whole-trade NET, fees included.`
+    : " Early loss guard off.";
+  const stopText = v.stop_loss_net_enabled
+    ? `No trade may settle worse than <b>\u2212${inr(v.stop_loss_net)}</b> net; the resting stop is pulled in to that price so it holds through a gap or a restart. `
+    : "Hard stop loss off \u2014 the structural ATR stop is the only floor. ";
+  const worst = v.stop_loss_net_enabled
+    ? Math.min(v.stop_loss_net, v.early_loss_guard_enabled ? v.early_loss_cut_net : v.stop_loss_net)
+    : (v.early_loss_guard_enabled ? v.early_loss_cut_net : 0);
+  let rate = "";
+  if(v.profit_lock_enabled && worst > 0){
+    const pct = Math.round(worst/(worst+v.profit_lock_min)*100);
+    rate = ` <b class="${pct>60?"warnrate":""}">Floor case: if every winner exited at the minimum ${inr(v.profit_lock_min)}, you would need a ${pct}% win rate to break even.</b> Winners that run past the minimum improve on that.`;
+  }
+  $("lpSummary").innerHTML = stopText + lockText + guardText + rate + " The structural stop shown below each trade remains the hard market-derived protection.";
+  const keys=["stop_loss_net_enabled","stop_loss_net","profit_lock_enabled","profit_lock_min","profit_lock_gap","early_loss_guard_enabled","early_loss_cut_net","early_proof_net"];
+  const dirty = LP.saved && keys.some(k=>LP.saved[k]!==v[k]);
+  $("lpApply").disabled = !dirty;
+  if(dirty){ $("lpStatus").textContent = "Not applied yet"; $("lpStatus").className = "lp-status"; }
+}
+function lpLoad(st){
+  LP.saved = {stop_loss_net_enabled:st.stop_loss_net_enabled, stop_loss_net:st.stop_loss_net,
+              profit_lock_enabled:st.profit_lock_enabled, profit_lock_min:st.profit_lock_min, profit_lock_gap:st.profit_lock_gap,
+              early_loss_guard_enabled:st.early_loss_guard_enabled, early_loss_cut_net:st.early_loss_cut_net, early_proof_net:st.early_proof_net};
+  for(const [id,key] of [["slNet","stop_loss_net"],["lpMin","profit_lock_min"],["lpGap","profit_lock_gap"],["egCut","early_loss_cut_net"],["egProof","early_proof_net"]]){
+    const el = $(id), lim = st.limits[key];
+    el.min = lim[0]; el.max = Math.max(st.slider.max, st[key]); el.step = st.slider.step; el.value = st[key];
+  }
+  $("lpOn").checked = st.profit_lock_enabled; $("egOn").checked = st.early_loss_guard_enabled;
+  $("slOn").checked = st.stop_loss_net_enabled;
+  if(typeof st.llm_preveto === "boolean") $("pvOn").checked = st.llm_preveto;
+  if(typeof st.ut_mode === "boolean"){ $("utOn").checked = st.ut_mode; if(st.signal_source) S.src = st.signal_source; utSummary(); }
+  lpSummary(); $("lpStatus").textContent = ""; renderPositionsLive();
+}
+function utSummary(){
+  const on = $("utOn").checked;
+  $("utbox").classList.toggle("on", on);
+  // SIGNAL_SOURCE=ut in .env starts UT Bot with the gates ON; only this switch bypasses them.
+  $("utSummary").innerHTML = on && S.gatesOn
+    ? `Trading the <b>UT Bot</b> ATR-trail flip, with the entry gates from <b>.env</b> <b>active</b> (volume/depth, AMD, entry quality, re-entry guard, regime guard, where enabled), so many signals are skipped. <b>Trade protection below still applies in full.</b>`
+    : on
+    ? `Trading the <b>UT Bot</b> ATR-trail flip. The five entry gates (volume/depth, AMD, entry quality, re-entry guard, regime guard) are <b>bypassed</b> \u2014 expect many more trades, most exiting on <b>reverse_signal</b>. <b>Trade protection below still applies in full.</b>`
+    : `Trading your existing rules from <b>.env</b> with all entry gates active. <b>Trade protection below still applies in full.</b>`;
+}
+$("utOn").addEventListener("change", async ()=>{
+  const on = $("utOn").checked;
+  if(!confirm(on ? "Switch to UT Bot signals and bypass the five entry gates?\n\nTrade protection stays on. Any open position keeps the rules it was opened under."
+                 : "Switch back to your existing .env rules with all entry gates active?")){
+    $("utOn").checked = !on; return;
+  }
+  const r = await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ut_mode:on})});
+  const d = await r.json();
+  if(d.ok){ S.gatesOn = !on; lpLoad(d); $("lpStatus").textContent = on ? "UT Bot mode on" : "Existing rules restored"; $("lpStatus").className="lp-status"; }
+  else { $("utOn").checked = !on; utSummary(); $("lpStatus").textContent = d.error||"Could not switch"; $("lpStatus").className="lp-status err"; }
+});
+["lpOn","lpMin","lpGap","egOn","egCut","egProof","slOn","slNet"].forEach(id=>$(id).addEventListener("input", lpSummary));
+
+// ---------- LLM pre-veto switch (Oct_27V4) ----------
+$("pvOn").addEventListener("change", async ()=>{
+  const on = $("pvOn").checked;
+  const r = await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({llm_preveto:on})});
+  const d = await r.json();
+  if(d.ok){ lpLoad(d); $("lpStatus").textContent = on ? "LLM pre-veto on" : "LLM pre-veto off"; $("lpStatus").className="lp-status"; }
+  else { $("pvOn").checked = !on; $("lpStatus").textContent = d.error||"Could not switch"; $("lpStatus").className="lp-status err"; }
+});
+
+// ---------- trade history export ----------
+$("btnCsv").addEventListener("click", ()=>{ window.location = "/api/trades.csv"; });
+$("btnCopy").addEventListener("click", async ()=>{
+  const b = $("btnCopy"), old = b.textContent;
+  try{
+    const rows = await (await fetch("/api/snapshot")).json();
+    const cols = ["pair","side","entry","exit","qty","pnl_inr","max_pnl","r_multiple","fees_inr","reason","closed_at"];
+    // Tab separated so it pastes straight into Excel or Sheets as columns.
+    const txt = [cols.join("\t")].concat((rows.trades||[]).map(t=>cols.map(c=>{
+      if(c==="closed_at") return t[c] ? new Date(t[c]*1000).toISOString().replace("T"," ").slice(0,19) : "";
+      return t[c]==null ? "" : t[c];
+    }).join("\t"))).join("\n");
+    await navigator.clipboard.writeText(txt);
+    b.textContent = "Copied";
+  }catch(e){ b.textContent = "Copy failed"; }
+  setTimeout(()=>{ b.textContent = old; }, 1500);
+});
+$("lpApply").onclick = async ()=>{
+  const r = await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(lpValues())});
+  const d = await r.json();
+  if(d.ok){ lpLoad(d); $("lpStatus").textContent = "Applied — open locks only tighten"; $("lpStatus").className="lp-status"; }
+  else { $("lpStatus").textContent = d.error||"Could not save"; $("lpStatus").className="lp-status err"; }
+};
+$("lpReset").onclick = async ()=>{
+  if(!confirm("Reset trade protection to the values in your .env file?")) return;
+  const d = await (await fetch("/api/settings/reset",{method:"POST"})).json();
+  lpLoad(d); $("lpStatus").textContent = "Reset to .env values";
+};
+$("pauseBtn").onclick = ()=>post(S.account.paused?"/api/resume":"/api/pause");
+$("watchAll").onclick = ()=>{ S.showAll = !S.showAll; renderWatch(); };
+setInterval(renderWatch, 60000);                          // lets hour-old picks drop off
+$("flatBtn").onclick = ()=>{ if(confirm("Close every open paper position at market?")) post("/api/flatten"); };
+$("cdResetBtn").onclick = async ()=>{
+  if(!confirm("Reset global + pair cooldowns now? Trade history is kept; only spacing rules are cleared so you can test without waiting.\n\nNot cleared: the loss-streak pause, the entry-quality (health) pause and the daily trade cap.")) return;
+  const r = await fetch("/api/cooldowns/reset",{method:"POST"});
+  const d = await r.json();
+  if(!d.ok){ alert("Failed: " + (d.error||"unknown")); return; }
+  alert(d.still_blocked ? ("Cooldowns cleared, but entries are still paused:\n" + d.still_blocked)
+                        : "Cooldowns cleared. New entries allowed again.");
+};
+
+$("cdResetAllBtn").onclick = async ()=>{
+  if(!confirm("Reset cooldowns AND restart today's trade count from now?\n\nTrade history is kept. The daily cap counts again from this moment.\nNot cleared: the loss-streak pause and the entry-quality (health) pause.")) return;
+  const r = await fetch("/api/cooldowns/reset_all",{method:"POST"});
+  const d = await r.json();
+  if(!d.ok){ alert("Failed: " + (d.error||"unknown")); return; }
+  alert(d.still_blocked ? ("Cooldowns and today's count cleared, but entries are still paused:\n" + d.still_blocked)
+                        : "Cooldowns and today's count cleared. New entries allowed again.");
+};
+
+/* ---------- socket ---------- */
+function handle(m){
+  const d = m.data;
+  if(m.type==="config" && d && d.signal_source){
+    S.gatesOn = d.signal_source!=="ut";                    // sent only when the switch is used
+    S.src = d.signal_source;
+    $("utOn").checked = S.src==="ut"; utSummary();
+    const srcTxt = S.src==="pine" ? "chart signals" : S.src==="ut" ? "UT Bot signals" : "built-in rules";
+    $("brandsub").textContent = `${S.cur} futures · ${srcTxt} · paper orders`;
+    $("legend").style.display = (S.src==="pine"||S.src==="ut") ? "" : "none";
+    renderChecks && renderChecks();
+    return;
+  }
+  switch(m.type){
+    case "batch": d.forEach(handle); break;
+    case "snapshot":
+      S.pairs = {}; d.pairs.forEach(p=>S.pairs[p.pair]=p);
+      S.positions = d.positions; window.TF = d.config.timeframe;
+      S.sym = d.config.symbol; S.cur = d.config.currency; S.src = d.config.signal_source;
+      $("ver").textContent = "v" + d.config.version; document.title = `Paper desk v${d.config.version} · CoinDCX futures`;
+      lpLoad(d.settings);
+      const srcTxt = S.src==="pine" ? "chart signals" : S.src==="ut" ? "UT Bot signals" : "built-in rules";
+      $("brandsub").textContent = `${S.cur} futures · ${srcTxt} · paper orders`;
+      $("legend").style.display = (S.src==="pine"||S.src==="ut") ? "" : "none";
+      S.gatesOn = !!((d.config||{}).confirmation||{}).on; utSummary();
+      S.scan = d.scan; S.held = (d.pending||{}).items||[];
+      renderAccount(d.account); renderWatch(); renderPositions(); renderTrades(d.trades); renderStats(d.stats);
+      renderLLM(d.llm);
+      renderPending((d.pending||{}).items||[]);
+      renderScan(d.scan);
+      $("log").innerHTML=""; d.logs.slice().reverse().forEach(e=>addLog(e,false));
+      select(S.sel && S.pairs[S.sel] ? S.sel : (d.positions[0]||{}).pair || Object.keys(S.pairs)[0]);
+      break;
+    case "tick": onTick(d); break;
+    case "book": if(S.pairs[d.pair]){ Object.assign(S.pairs[d.pair],{bid:d.bid,ask:d.ask}); if(d.pair===S.sel) updateHead(); } break;
+    case "stats": d.items.forEach(i=>{ const p=S.pairs[i.pair]; if(!p) return; Object.assign(p,{mark:i.mark,fr:i.fr,pc:i.pc,quiet:i.quiet});
+        const el=$("pc-"+i.pair); if(el){ el.textContent=(i.pc>0?"+":"")+Number(i.pc).toFixed(2)+"%"; el.className="sub r "+cls(i.pc);} });
+      if(S.sel) updateHead(); break;
+    case "account": renderAccount(d); break;
+    case "positions": S.positions = d.items; renderPositions(); renderWatch(); if(S.sel) loadChart(S.sel); break;
+    case "trades": renderTrades(d.items); fetch("/api/snapshot").then(r=>r.json()).then(s=>renderStats(s.stats)); break;
+    case "signal": S.signals[d.pair] = d; const el=$("sg-"+d.pair); if(el) el.textContent = signalText(d.pair); if(d.pair===S.sel) renderChecks(); break;
+    case "bar_closed": if(d.pair===S.sel) loadChart(d.pair); break;
+    case "universe": fetch("/api/snapshot").then(r=>r.json()).then(s=>handle({type:"snapshot",data:s})); break;
+    case "llm": renderLLM(d); break;
+    case "pending": S.held = d.items||[]; renderPending(S.held); renderWatch(); break;
+    case "scan": S.scan = d; renderScan(d); renderWatch(); break;
+    case "log": addLog(d); break;
+    case "settings": if(!LP.saved || $("lpApply").disabled) lpLoad(d); break;
+  }
+}
+// Each bot watches its own coins; the tag shows the last pick it sent to the LLM.
+function renderScan(d){
+  const box=$("scanbox"), bots=(d&&d.bots)||[];
+  if(!bots.length){ box.style.display="none"; return; }
+  box.style.display="";
+  $("scanState").textContent = bots.reduce((a,b)=>a+b.coins,0) + " coins";
+  $("scanSummary").textContent = `No coin is watched twice. At each bar close every bot nominates its best signal and up to ${d.picks_per_bar} go to the LLM. Open trades belong to the trade manager.`;
+  $("scanList").innerHTML = bots.map(b=>{
+    const l=b.last, cls = l ? (l.signal==="BUY"?"buy":"sell") : "";
+    return `<span class="llm-tag ${cls}">Bot ${b.bot}: ${b.coins} coins`
+      + (b.managed ? `, ${b.managed} in trade` : "")
+      + (l ? ` · ${esc(l.pair.replace("B-",""))} ${esc(l.signal)} ${Number(l.score).toFixed(1)}/3` : "") + `</span>`;
+  }).join("");
+}
+
+// Signals that passed every gate but found no free slot. They are re-tried the
+// moment a position closes, so an empty panel is the normal state - it only
+// appears when the book is actually full.
+function renderPending(items){
+  const box=$("pendbox");
+  if(!items || !items.length){ box.style.display="none"; return; }
+  box.style.display="";
+  $("pendState").textContent = items.length + " waiting";
+  $("pendState").className = "llm-state busy";
+  $("pendSummary").textContent =
+    "No free slot. These are re-tried the instant a position closes; each still has to clear every gate again.";
+  $("pendList").innerHTML = items.map(q=>{
+    const cls = q.signal==="BUY" ? "buy" : q.signal==="SELL" ? "sell" : "";
+    return `<span class="llm-tag ${cls}">${esc(q.pair.replace("B-",""))} ${esc(q.signal)}</span>`
+      + `<span class="llm-tag">held ${Number(q.waited_s||0).toFixed(0)}s</span>`
+      + `<span class="llm-tag">expires in ${Number(q.expires_in_s||0).toFixed(0)}s</span>`
+      + (q.llm_cleared ? `<span class="llm-tag buy">chat cleared</span>` : "");
+  }).join("");
+}
+
+function connect(){
+  const ws = new WebSocket(`${location.protocol==="https:"?"wss":"ws"}://${location.host}/ws`);
+  ws.onmessage = e => handle(JSON.parse(e.data));
+  ws.onclose = () => { $("dot").classList.remove("live"); $("feedtxt").textContent="Dashboard disconnected, retrying…"; setTimeout(connect,1000); };
+}
+connect();
+</script>
+</body>
+</html>
