@@ -1,17 +1,17 @@
 # Astra Trend (paper only)
 
-Updated 30 Dec 2026, 02:38 PM India time. Daily check done for the 29 Dec close.
+Updated 31 Dec 2026, 11:32 AM India time. Daily check done for the 30 Dec close.
 
 | Wallet | Result | If you had just held all coins | In coins | Trades won |
 | --- | ---: | ---: | ---: | ---: |
-| $1,003.72 | +0.4% | -2.8% | $25.01 | none yet |
+| $1,004.33 | +0.4% | -1.6% | $25.63 | none yet |
 
 ## Coins held
 
 | Coin | Value | Bought at | Now | Highest price | Best result | Sells if day closes at or below | Result |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| ZEC | $16.25 | 819.316 | 956.12 | 964.5 | +$2.45 | 610.08 | +$2.31 |
-| RIVER | $8.75 | 1.40962 | 1.6836 | 1.7151 | +$1.57 | 1.0432 | +$1.41 |
+| ZEC | $17.76 | 819.316 | 1,044.57 | 1,053.7 | +$3.97 | 712.67 | +$3.81 |
+| RIVER | $7.87 | 1.40962 | 1.5139 | 1.7199 | +$1.59 | 1.1189 | +$0.52 |
 
 ## Charts
 
@@ -20,32 +20,32 @@ Coins held, then the ones closest to a buy.
 ![ZEC](charts/ZEC.svg)
 ![RIVER](charts/RIVER.svg)
 ![ETH](charts/ETH.svg)
-![SOL](charts/SOL.svg)
-![BNB](charts/BNB.svg)
 ![BTC](charts/BTC.svg)
+![NEAR](charts/NEAR.svg)
+![BNB](charts/BNB.svg)
 
 ## Coins being watched
 
 | Coin | Now | Buys if day closes at or above | Still to rise |
 | --- | ---: | ---: | ---: |
-| ETH | 1,575.62 | 1,588.46 | 0.8% |
-| SOL | 60.65 | 61.36 | 1.2% |
-| BNB | 461.21 | 468.17 | 1.5% |
-| BTC | 48,771.9 | 49,879.4 | 2.3% |
-| XAU | 3,561.54 | 3,742.18 | 5.1% |
-| BZ | 86.19 | 91.5 | 6.2% |
-| XAG | 41.34 | 44 | 6.4% |
-| NEAR | 2.394 | 2.565 | 7.1% |
-| ENA | 0.12428 | 0.13333 | 7.3% |
-| CL | 78.1 | 84.41 | 8.1% |
-| XRP | 0.757 | 0.8187 | 8.2% |
-| HYPE | 64.766 | 70.352 | 8.6% |
-| SUI | 0.5602 | 0.6101 | 8.9% |
-| DOGE | 0.04678 | 0.05125 | 9.6% |
-| EVAA | 0.4285 | 0.7406 | 72.8% |
-| INIT | 0.17568 | 0.3215 | 83.0% |
-| SKYAI | 0.02185 | 0.12612 | 477.2% |
-| BTW | 0.4259 | 4.4575 | 946.6% |
+| ETH | 1,654.02 | 1,595.48 | above it now |
+| BTC | 51,385.4 | 49,979.7 | above it now |
+| NEAR | 2.615 | 2.55 | above it now |
+| BNB | 478.63 | 468.17 | above it now |
+| SOL | 61.32 | 61.36 | 0.1% |
+| HYPE | 70.05 | 70.352 | 0.4% |
+| ENA | 0.12886 | 0.13333 | 3.5% |
+| XAG | 42.17 | 44 | 4.3% |
+| BZ | 87.63 | 91.5 | 4.4% |
+| XAU | 3,575.59 | 3,742.18 | 4.7% |
+| CL | 79.51 | 84.41 | 6.2% |
+| DOGE | 0.04825 | 0.05125 | 6.2% |
+| XRP | 0.7684 | 0.8187 | 6.5% |
+| SUI | 0.5707 | 0.6101 | 6.9% |
+| EVAA | 0.4195 | 0.7406 | 76.5% |
+| INIT | 0.17132 | 0.3215 | 87.7% |
+| SKYAI | 0.01697 | 0.12612 | 643.2% |
+| BTW | 0.351 | 4.3627 | 1142.9% |
 
 ## Finished trades
 
@@ -53,6 +53,9 @@ None yet.
 
 ## Activity
 
+- 31 Dec 2026, 11:32 AM India time: Daily check done for 30 Dec: 20 of 20 coins, 2 held, wallet \$1,004.33
+- 31 Dec 2026, 11:32 AM India time: SKIP BTC: 20-day high, but buying is paused or the close is hours old
+- 31 Dec 2026, 11:32 AM India time: SKIP ETH: 20-day high, but buying is paused or the close is hours old
 - 30 Dec 2026, 10:40 AM India time: Daily check done for 29 Dec: 20 of 20 coins, 2 held, wallet \$1,002.44
 - 29 Dec 2026, 07:46 PM India time: Started: PAPER only, 20 coins, wallet \$999.80
 - 29 Dec 2026, 12:33 PM India time: Started: PAPER only, 20 coins, wallet \$999.98
