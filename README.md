@@ -1,17 +1,17 @@
 # Astra Trend (paper only)
 
-Updated 31 Dec 2026, 02:10 PM India time. Daily check done for the 30 Dec close.
+Updated 31 Dec 2026, 04:46 PM India time. Daily check done for the 30 Dec close.
 
 | Wallet | Result | If you had just held all coins | In coins | Trades won |
 | --- | ---: | ---: | ---: | ---: |
-| $1,004.32 | +0.4% | -1.9% | $25.61 | none yet |
+| $1,004.62 | +0.5% | -2.1% | $25.92 | none yet |
 
 ## Coins held
 
 | Coin | Value | Bought at | Now | Highest price | Best result | Sells if day closes at or below | Result |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| ZEC | $17.76 | 819.316 | 1,044.72 | 1,068.88 | +$4.22 | 712.67 | +$3.81 |
-| RIVER | $7.85 | 1.40962 | 1.5104 | 1.7199 | +$1.59 | 1.1189 | +$0.50 |
+| ZEC | $18.12 | 819.316 | 1,066 | 1,079.15 | +$4.40 | 712.67 | +$4.17 |
+| RIVER | $7.79 | 1.40962 | 1.4987 | 1.7199 | +$1.59 | 1.1189 | +$0.44 |
 
 ## Charts
 
@@ -19,8 +19,8 @@ Coins held, then the ones closest to a buy.
 
 ![ZEC](charts/ZEC.svg)
 ![RIVER](charts/RIVER.svg)
-![ETH](charts/ETH.svg)
 ![NEAR](charts/NEAR.svg)
+![ETH](charts/ETH.svg)
 ![BTC](charts/BTC.svg)
 ![BNB](charts/BNB.svg)
 
@@ -28,24 +28,24 @@ Coins held, then the ones closest to a buy.
 
 | Coin | Now | Buys if day closes at or above | Still to rise |
 | --- | ---: | ---: | ---: |
-| ETH | 1,638.79 | 1,595.48 | above it now |
-| NEAR | 2.611 | 2.55 | above it now |
-| BTC | 51,103 | 49,979.7 | above it now |
-| BNB | 475.65 | 468.17 | above it now |
+| NEAR | 2.64 | 2.55 | above it now |
+| ETH | 1,636.48 | 1,595.48 | above it now |
+| BTC | 51,060.5 | 49,979.7 | above it now |
+| BNB | 475.08 | 468.17 | above it now |
+| HYPE | 71.28 | 70.352 | above it now |
 | SOL | 60.94 | 61.36 | 0.7% |
-| HYPE | 69.538 | 70.352 | 1.2% |
-| BZ | 88.5 | 91.5 | 3.4% |
-| XAG | 42.29 | 44 | 4.0% |
-| XAU | 3,567.29 | 3,742.18 | 4.9% |
-| CL | 80.44 | 84.41 | 4.9% |
-| ENA | 0.12627 | 0.13333 | 5.6% |
-| DOGE | 0.04813 | 0.05125 | 6.5% |
-| XRP | 0.764 | 0.8187 | 7.2% |
-| SUI | 0.5669 | 0.6101 | 7.6% |
-| INIT | 0.18334 | 0.3215 | 75.4% |
-| EVAA | 0.4146 | 0.7406 | 78.6% |
-| SKYAI | 0.018 | 0.12612 | 600.7% |
-| BTW | 0.3087 | 4.3627 | 1313.2% |
+| BZ | 89.6 | 91.5 | 2.1% |
+| CL | 81.21 | 84.41 | 3.9% |
+| ENA | 0.12805 | 0.13333 | 4.1% |
+| XAG | 42.05 | 44 | 4.6% |
+| XAU | 3,559.18 | 3,742.18 | 5.1% |
+| DOGE | 0.04792 | 0.05125 | 6.9% |
+| XRP | 0.7588 | 0.8187 | 7.9% |
+| SUI | 0.5643 | 0.6101 | 8.1% |
+| INIT | 0.18319 | 0.3215 | 75.5% |
+| EVAA | 0.4074 | 0.7406 | 81.8% |
+| SKYAI | 0.01729 | 0.12612 | 629.4% |
+| BTW | 0.2644 | 4.3627 | 1550.0% |
 
 ## Finished trades
 
