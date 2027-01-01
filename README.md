@@ -1,17 +1,17 @@
 # Astra Trend (paper only)
 
-Updated 31 Dec 2026, 06:28 PM India time. Daily check done for the 30 Dec close.
+Updated 01 Jan 2027, 12:06 PM India time. Daily check done for the 31 Dec close.
 
 | Wallet | Result | If you had just held all coins | In coins | Trades won |
 | --- | ---: | ---: | ---: | ---: |
-| $1,004.38 | +0.4% | -2.1% | $25.68 | none yet |
+| $1,002.12 | +0.2% | +0.1% | $23.43 | none yet |
 
 ## Coins held
 
 | Coin | Value | Bought at | Now | Highest price | Best result | Sells if day closes at or below | Result |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| ZEC | $17.99 | 819.316 | 1,058.33 | 1,079.15 | +$4.40 | 712.67 | +$4.04 |
-| RIVER | $7.69 | 1.40962 | 1.4787 | 1.7199 | +$1.59 | 1.1189 | +$0.34 |
+| ZEC | $17.35 | 819.316 | 1,020.7 | 1,079.15 | +$4.39 | 712.67 | +$3.40 |
+| RIVER | $6.08 | 1.40962 | 1.1687 | 1.7199 | +$1.59 | 1.2106 | −$1.27 |
 
 ## Charts
 
@@ -20,32 +20,32 @@ Coins held, then the ones closest to a buy.
 ![ZEC](charts/ZEC.svg)
 ![RIVER](charts/RIVER.svg)
 ![NEAR](charts/NEAR.svg)
-![ETH](charts/ETH.svg)
-![BTC](charts/BTC.svg)
+![STRK](charts/STRK.svg)
 ![HYPE](charts/HYPE.svg)
+![ETH](charts/ETH.svg)
 
 ## Coins being watched
 
 | Coin | Now | Buys if day closes at or above | Still to rise |
 | --- | ---: | ---: | ---: |
-| NEAR | 2.692 | 2.55 | above it now |
-| ETH | 1,638.46 | 1,595.48 | above it now |
-| BTC | 50,986 | 49,979.7 | above it now |
-| HYPE | 71.599 | 70.352 | above it now |
-| SOL | 62.34 | 61.36 | above it now |
-| BNB | 475.15 | 468.17 | above it now |
-| BZ | 89.1 | 91.5 | 2.7% |
-| ENA | 0.12966 | 0.13333 | 2.8% |
-| CL | 80.82 | 84.41 | 4.4% |
-| XAG | 42.09 | 44 | 4.5% |
-| XAU | 3,559.84 | 3,742.18 | 5.1% |
-| SUI | 0.5736 | 0.6101 | 6.4% |
-| DOGE | 0.04807 | 0.05125 | 6.6% |
-| XRP | 0.7608 | 0.8187 | 7.6% |
-| INIT | 0.17719 | 0.3215 | 81.4% |
-| EVAA | 0.4079 | 0.7406 | 81.6% |
-| SKYAI | 0.01716 | 0.12612 | 635.0% |
-| BTW | 0.2588 | 4.3627 | 1585.7% |
+| NEAR | 2.618 | 2.55 | above it now |
+| STRK | 0.07917 | 0.07721 | above it now |
+| HYPE | 70.505 | 70.352 | above it now |
+| ETH | 1,602.34 | 1,599 | above it now |
+| BNB | 463.81 | 468.17 | 0.9% |
+| BTC | 49,370.2 | 49,979.7 | 1.2% |
+| BZ | 90.19 | 91.5 | 1.5% |
+| SOL | 60.1 | 61.36 | 2.1% |
+| XAG | 42.36 | 44 | 3.9% |
+| XAU | 3,585.88 | 3,742.18 | 4.4% |
+| CL | 80.83 | 84.41 | 4.4% |
+| ADA | 0.125 | 0.1336 | 6.9% |
+| ENA | 0.12202 | 0.13333 | 9.3% |
+| XRP | 0.7428 | 0.8187 | 10.2% |
+| SUI | 0.5519 | 0.6101 | 10.5% |
+| WLD | 0.2338 | 0.2623 | 12.2% |
+| MAGMA | 2.62063 | 3.57225 | 36.3% |
+| BTW | 0.3122 | 4.3518 | 1293.9% |
 
 ## Finished trades
 
@@ -53,6 +53,10 @@ None yet.
 
 ## Activity
 
+- 01 Jan 2027, 12:06 PM India time: Daily check done for 31 Dec: 20 of 20 coins, 2 held, wallet \$1,002.12
+- 01 Jan 2027, 12:06 PM India time: SKIP STRK: 20-day high, but buying is paused or the close is hours old
+- 01 Jan 2027, 12:06 PM India time: SKIP ETH: 20-day high, but buying is paused or the close is hours old
+- 01 Jan 2027, 12:06 PM India time: Coin list for 2027-01: added MAGMA, STRK, ADA, WLD; removed EVAA, DOGE, INIT, SKYAI
 - 31 Dec 2026, 11:32 AM India time: Daily check done for 30 Dec: 20 of 20 coins, 2 held, wallet \$1,004.33
 - 31 Dec 2026, 11:32 AM India time: SKIP BTC: 20-day high, but buying is paused or the close is hours old
 - 31 Dec 2026, 11:32 AM India time: SKIP ETH: 20-day high, but buying is paused or the close is hours old
