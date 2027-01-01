@@ -1,17 +1,17 @@
 # Astra Trend (paper only)
 
-Updated 01 Jan 2027, 02:26 PM India time. Daily check done for the 31 Dec close.
+Updated 01 Jan 2027, 04:57 PM India time. Daily check done for the 31 Dec close.
 
 | Wallet | Result | If you had just held all coins | In coins | Trades won |
 | --- | ---: | ---: | ---: | ---: |
-| $1,002.18 | +0.2% | +1.2% | $23.49 | none yet |
+| $1,001.93 | +0.2% | +1.6% | $23.23 | none yet |
 
 ## Coins held
 
 | Coin | Value | Bought at | Now | Highest price | Best result | Sells if day closes at or below | Result |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| ZEC | $17.37 | 819.316 | 1,021.74 | 1,079.15 | +$4.39 | 712.67 | +$3.41 |
-| RIVER | $6.12 | 1.40962 | 1.1768 | 1.7199 | +$1.59 | 1.2106 | −$1.23 |
+| ZEC | $17.47 | 819.316 | 1,027.83 | 1,079.15 | +$4.39 | 712.67 | +$3.52 |
+| RIVER | $5.76 | 1.40962 | 1.108 | 1.7199 | +$1.59 | 1.2106 | −$1.59 |
 
 ## Charts
 
@@ -28,24 +28,24 @@ Coins held, then the ones closest to a buy.
 
 | Coin | Now | Buys if day closes at or above | Still to rise |
 | --- | ---: | ---: | ---: |
-| STRK | 0.07867 | 0.07721 | above it now |
-| NEAR | 2.586 | 2.55 | above it now |
-| HYPE | 70.478 | 70.352 | above it now |
-| ETH | 1,600.89 | 1,599 | above it now |
-| BNB | 463.33 | 468.17 | 1.0% |
-| BTC | 49,381.6 | 49,979.7 | 1.2% |
-| BZ | 90.15 | 91.5 | 1.5% |
-| SOL | 60.25 | 61.36 | 1.8% |
-| XAG | 42.37 | 44 | 3.8% |
-| XAU | 3,584.46 | 3,742.18 | 4.4% |
+| STRK | 0.08191 | 0.07721 | above it now |
+| NEAR | 2.681 | 2.55 | above it now |
+| HYPE | 71.426 | 70.352 | above it now |
+| ETH | 1,618.36 | 1,599 | above it now |
+| BTC | 49,552.1 | 49,979.7 | 0.9% |
+| BNB | 464.07 | 468.17 | 0.9% |
+| SOL | 60.78 | 61.36 | 1.0% |
+| BZ | 90.11 | 91.5 | 1.5% |
+| ENA | 0.1292 | 0.13333 | 3.2% |
+| ADA | 0.1289 | 0.1336 | 3.6% |
+| XAG | 42.38 | 44 | 3.8% |
+| XAU | 3,585.02 | 3,742.18 | 4.4% |
 | CL | 80.85 | 84.41 | 4.4% |
-| ADA | 0.1255 | 0.1336 | 6.5% |
-| ENA | 0.12296 | 0.13333 | 8.4% |
-| MAGMA | 3.26234 | 3.57225 | 9.5% |
-| XRP | 0.7434 | 0.8187 | 10.1% |
-| SUI | 0.5533 | 0.6101 | 10.3% |
-| WLD | 0.2342 | 0.2623 | 12.0% |
-| BTW | 0.296 | 4.3518 | 1370.2% |
+| SUI | 0.5591 | 0.6101 | 9.1% |
+| XRP | 0.7498 | 0.8187 | 9.2% |
+| WLD | 0.2352 | 0.2623 | 11.5% |
+| MAGMA | 3.02016 | 3.57225 | 18.3% |
+| BTW | 0.2865 | 4.3518 | 1419.0% |
 
 ## Finished trades
 
