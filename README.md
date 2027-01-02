@@ -1,58 +1,67 @@
 # Astra Trend (paper only)
 
-Updated 01 Jan 2027, 07:02 PM India time. Daily check done for the 31 Dec close.
+Updated 02 Jan 2027, 11:23 AM India time. Daily check done for the 01 Jan close.
 
 | Wallet | Result | If you had just held all coins | In coins | Trades won |
 | --- | ---: | ---: | ---: | ---: |
-| $1,001.86 | +0.2% | +1.8% | $23.16 | none yet |
+| $999.35 | -0.1% | -2.5% | $153.50 | 0 of 1 |
 
 ## Coins held
 
 | Coin | Value | Bought at | Now | Highest price | Best result | Sells if day closes at or below | Result |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| ZEC | $17.38 | 819.316 | 1,022.24 | 1,079.15 | +$4.39 | 712.67 | +$3.42 |
-| RIVER | $5.78 | 1.40962 | 1.1124 | 1.7199 | +$1.59 | 1.2106 | −$1.57 |
+| ZEC | $15.44 | 819.316 | 908.02 | 1,079.15 | +$4.39 | 795.23 | +$1.48 |
+| BZ | $57.93 | 96.579 | 96.55 | 96.579 | −$0.01 | 85.49 | −$0.03 |
+| CL | $58.01 | 87.9164 | 87.89 | 87.9164 | −$0.01 | 77.39 | −$0.03 |
+| NEAR | $22.13 | 2.45974 | 2.459 | 2.45974 | −$0.02 | 2.197 | −$0.02 |
 
 ## Charts
 
 Coins held, then the ones closest to a buy.
 
 ![ZEC](charts/ZEC.svg)
-![RIVER](charts/RIVER.svg)
+![BZ](charts/BZ.svg)
+![CL](charts/CL.svg)
 ![NEAR](charts/NEAR.svg)
 ![STRK](charts/STRK.svg)
 ![HYPE](charts/HYPE.svg)
-![ETH](charts/ETH.svg)
+![XAG](charts/XAG.svg)
+![XAU](charts/XAU.svg)
 
 ## Coins being watched
 
 | Coin | Now | Buys if day closes at or above | Still to rise |
 | --- | ---: | ---: | ---: |
-| NEAR | 2.706 | 2.55 | above it now |
-| STRK | 0.07996 | 0.07721 | above it now |
-| HYPE | 72.699 | 70.352 | above it now |
-| ETH | 1,624.17 | 1,599 | above it now |
-| BNB | 465.49 | 468.17 | 0.6% |
-| SOL | 60.98 | 61.36 | 0.6% |
-| BTC | 49,488.1 | 49,979.7 | 1.0% |
-| BZ | 89.71 | 91.5 | 2.0% |
-| ADA | 0.1294 | 0.1336 | 3.2% |
-| ENA | 0.12854 | 0.13333 | 3.7% |
-| XAG | 42.38 | 44 | 3.8% |
-| XAU | 3,584.75 | 3,742.18 | 4.4% |
-| CL | 80.43 | 84.41 | 4.9% |
-| SUI | 0.5625 | 0.6101 | 8.5% |
-| XRP | 0.7506 | 0.8187 | 9.1% |
-| WLD | 0.2364 | 0.2623 | 11.0% |
-| MAGMA | 3.1657 | 3.57225 | 12.8% |
-| BTW | 0.2731 | 4.3518 | 1493.5% |
+| STRK | 0.07576 | 0.07721 | 1.9% |
+| HYPE | 68.218 | 70.352 | 3.1% |
+| XAG | 42.02 | 43.43 | 3.4% |
+| XAU | 3,565.15 | 3,700.74 | 3.8% |
+| ETH | 1,526.4 | 1,599 | 4.8% |
+| BNB | 446.2 | 468.17 | 4.9% |
+| MAGMA | 3.36844 | 3.57225 | 6.1% |
+| BTC | 46,908.4 | 49,979.7 | 6.5% |
+| SOL | 57.42 | 61.36 | 6.9% |
+| ADA | 0.1191 | 0.1336 | 12.2% |
+| XRP | 0.719 | 0.8187 | 13.9% |
+| ENA | 0.11709 | 0.13333 | 13.9% |
+| SUI | 0.5222 | 0.6101 | 16.8% |
+| WLD | 0.2135 | 0.2623 | 22.9% |
+| RIVER | 1.0193 | 1.6468 | 61.6% |
+| BTW | 0.2514 | 3.9855 | 1485.3% |
 
 ## Finished trades
 
-None yet.
+| Coin | Bought | Sold | Best result | Days | Result |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| RIVER | 1.40962 | 1.01899 | +$1.59 | 4.2 | −$2.06 |
 
 ## Activity
 
+- 02 Jan 2027, 11:23 AM India time: Daily check done for 01 Jan: 20 of 20 coins, 4 held, wallet \$999.35
+- 02 Jan 2027, 11:23 AM India time: BUY NEAR 9 at 2.45974 (\$22.14): close is a 20-day high
+- 02 Jan 2027, 11:23 AM India time: BUY CL 0.66 at 87.9164 (\$58.02): close is a 20-day high
+- 02 Jan 2027, 11:23 AM India time: BUY BZ 0.6 at 96.579 (\$57.95): close is a 20-day high
+- 02 Jan 2027, 11:23 AM India time: SELL RIVER at 1.01899: close is a 10-day low, result \$-2.06
 - 01 Jan 2027, 12:06 PM India time: Daily check done for 31 Dec: 20 of 20 coins, 2 held, wallet \$1,002.12
 - 01 Jan 2027, 12:06 PM India time: SKIP STRK: 20-day high, but buying is paused or the close is hours old
 - 01 Jan 2027, 12:06 PM India time: SKIP ETH: 20-day high, but buying is paused or the close is hours old
